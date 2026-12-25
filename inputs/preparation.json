@@ -1,0 +1,90 @@
+{
+  "census13": {
+    "analyze_sample_sha256": "7980af1d8b26be3e9369d7205c38e5f6e9260ea787eb83fb7237828d0c3f6189",
+    "analyze_sample_target": 30000,
+    "candidate_count": 78,
+    "baseline_and_singleton_explain_calls": 2901893,
+    "coefficient_acquisition_seconds": 1013.6,
+    "statistics_payload_count": 78,
+    "occurrences": 100000,
+    "singleton_explain_observations": 2801893,
+    "raw_zero_singleton_rows": 613,
+    "eligibility_status_counts": {
+      "verified_eligible": 2801893,
+      "verified_ineligible": 4998107
+    },
+    "native_replay_checked": 2901893,
+    "native_replay_mismatches": 0,
+    "loader_seconds": [
+      66.15323043700118,
+      66.21421027100223,
+      66.19875188199876
+    ]
+  },
+  "dmv11": {
+    "analyze_sample_sha256": "c171bdfddffa83af41a20ce779571149cd348847996e9a42d2a6af9764088e1b",
+    "analyze_sample_target": 30000,
+    "candidate_count": 55,
+    "baseline_and_singleton_explain_calls": 2094044,
+    "coefficient_acquisition_seconds": 691.808047352999,
+    "statistics_payload_count": 55,
+    "occurrences": 100000,
+    "singleton_explain_observations": 1994044,
+    "raw_zero_singleton_rows": 2274,
+    "eligibility_status_counts": {
+      "verified_eligible": 1994044,
+      "verified_ineligible": 3505956
+    },
+    "native_replay_checked": 2094044,
+    "native_replay_mismatches": 0,
+    "loader_seconds": [
+      46.245676213999104,
+      46.02346626800136,
+      45.85039186599897
+    ]
+  },
+  "forest10": {
+    "analyze_sample_sha256": "b2b7077696fc2f0e2a268416e2cf60e35541776c4d797202fbd5d2cd7366d14d",
+    "analyze_sample_target": 30000,
+    "candidate_count": 45,
+    "baseline_and_singleton_explain_calls": 830253,
+    "coefficient_acquisition_seconds": 352.3,
+    "statistics_payload_count": 20,
+    "occurrences": 100000,
+    "singleton_explain_observations": 730253,
+    "raw_zero_singleton_rows": 0,
+    "eligibility_status_counts": {
+      "verified_eligible": 730253,
+      "verified_ineligible": 3769747
+    },
+    "native_replay_checked": 830253,
+    "native_replay_mismatches": 0,
+    "loader_seconds": [
+      22.76549397800045,
+      22.439394993998576,
+      22.731856426999002
+    ]
+  },
+  "power7": {
+    "analyze_sample_sha256": "1967c1e185b56af6b574597ef0f44fe93a510d4972992a78e56378542b8e4091",
+    "analyze_sample_target": 30000,
+    "candidate_count": 21,
+    "baseline_and_singleton_explain_calls": 902535,
+    "coefficient_acquisition_seconds": 318.4486950589999,
+    "statistics_payload_count": 21,
+    "occurrences": 100000,
+    "singleton_explain_observations": 802535,
+    "raw_zero_singleton_rows": 0,
+    "eligibility_status_counts": {
+      "verified_eligible": 802535,
+      "verified_ineligible": 1297465
+    },
+    "native_replay_checked": 902535,
+    "native_replay_mismatches": 0,
+    "loader_seconds": [
+      22.819085320999875,
+      21.143526848001784,
+      21.277794659999927
+    ]
+  }
+}

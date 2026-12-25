@@ -1,32 +1,73 @@
-# OASS
+# Statistics in Conflict: Order-Aware Selection of Multivariate Statistics for Cardinality Estimation
 
-Order-Aware Statistics Selection for Cardinality Estimation
+**OASS · Reproduction package for RQ1–RQ3**
 
-OASS studies how to select overlapping two-column statistics when an advisor
-can choose the deployment priority, knows a fixed priority, or cannot predict
-which shared priority will apply across the workload.
+This snapshot contains the numerical inputs, scoring code and analysis used to
+rebuild the accuracy, priority sensitivity and selection cost results.
+All inputs are in this repository. No database, credentials, Git LFS or
+additional workload downloads are needed for the analysis.
 
-## Quick check
+## Run
 
-Run from the repository root with Python 3.12 and the standard library.
+Use Python 3.12. From the root of a fresh checkout on Linux or macOS:
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -v
+python3 reproduce.py --out runs/paper
 ```
 
-The [reference scorer](oass/reference.py) exhaustively enumerates priorities
-for small fixed sets. It accepts synthetic task losses indexed by the matching
-of objects consumed by a greedy estimator. It checks the mathematical semantics
-independently of any database integration. The tests include two tasks whose
-preferred orders cannot be realized together.
+The last two commands work offline once the packages are installed. Do not use
+Python's optimization flag (-O), which disables validation. The script checks
+[SHA-256 digests](inputs/SHA256SUMS) before reading the inputs. It exits on a
+failed consistency check. The output directory can be changed with `--out`.
 
-## Implementation plan
+| Question | Recomputed from | Files under the output directory |
+| --- | --- | --- |
+| RQ1. Which statistics and deployment order improve accuracy? | 1,940,000 planner row estimates, Test truths and 328 logical arms | accuracy.csv, rq1-budget-curves.pdf |
+| RQ2. How much does a shared order matter? | Per-occurrence coefficients and 47 distinct selected sets across 64 budget slots | risk.csv, rq2-b8-order-spread.pdf, rq2-decomposition.pdf |
+| RQ3. What does selection cost? | Per-repeat timings, candidate scores and forced-depth records | timing.csv and the Time and Bound blocks in tables.tex |
 
-1. Pin public data and engine inputs and implement reproducible database builds.
-2. Collect training observations and verify native estimator replay.
-3. Implement selection and check optimized scoring against exhaustive enumeration.
-4. Freeze selections and deployment orders, then collect physical measurements.
-5. Generate reports from recorded observations with a reproducible analysis command.
+`tables.tex` contains the seven data blocks used in the manuscript and the
+risk decomposition coordinates. It is a LaTeX include file. The PDFs and CSV
+files can be viewed without TeX. The standalone decomposition plot uses the
+same coordinates as the manuscript.
 
-See the [experiment protocol](PROTOCOL.md). Database integration and benchmark
-measurements are pending.
+## Checks to try
+
+* **RQ1.** Compare the Joint-Greedy learned order and canonical diagnostic at B8
+  on the same sets. The relative reduction in four-workload mean MALE is about
+  8.1%. The deployed Global-Min order comes from Train. Its Test MALE is below
+  the minimum over all Test orders of the fixed Nominal set on all four workloads.
+* **RQ2.** Average the eight dataset × B5/B8 slots equally before taking ratios.
+  Compared with Nominal, Global-Max reduces worst-case MALE by 10.64% and
+  uniform-order mean MALE by 4.69%. Canonical MALE increases by 2.58%.
+  Test extrema are diagnostic. They never determine a deployment.
+* **RQ3.** Check the three algorithms over 2,670 candidate trials and three
+  repeats. The 24,030 records agree on objectives and witnesses. Of 852 forced
+  rounds, 820 finished and 32 timed out. A timeout is censored at 120 seconds.
+
+See the [input dictionary and methods](METHODS.md) and the
+[experiment protocol](PROTOCOL.md).
+
+## Scope
+
+This is a reproduction from recorded measurements. It recomputes RQ1 metrics
+from individual observations, computes RQ2 risks from coefficients, replays
+Train decisions from saved scores and analyzes RQ3 timings. It does not build
+the instrumented PostgreSQL server, recollect coefficients, regenerate all
+Train candidate scores, rerun the original timing sessions or cover RQ4.
+The public inputs contain derived numerical measurements and object identifiers.
+They omit the original database rows, SQL text and database clusters.
+
+The [expected outputs](expected/) provide a quick inspection path. To compare
+the seven formatted tables and decomposition coordinates after a run:
+
+```sh
+diff -u expected/tables.tex runs/paper/tables.tex
+```
+
+CSV files retain extra precision. Small rounding differences can occur between
+platforms. PDF metadata and fonts depend on the plotting environment.
