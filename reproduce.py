@@ -12,6 +12,7 @@ from matplotlib.ticker import MaxNLocator, FormatStrFormatter
 import argparse
 import csv
 
+from oass import indexed
 from oass.study import (INPUTS, check_inputs, read, selections, measurements,
                         exact_results, timings, candidate_checks)
 
@@ -247,6 +248,7 @@ def make_tables():
             rows.append([name if key == "global_min" else "", selectors[key],
                          *[f"{x:.2f}" for x in ratios], f"({plain}, {bounded})"])
     block("Bound", rows)
+    indexed.tables(block, write_csv, selectors, arm)
 
     # Figure 4 uses the full permutation distribution, including tied orders.
     bars = []
