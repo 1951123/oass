@@ -12,7 +12,7 @@ from matplotlib.ticker import MaxNLocator, FormatStrFormatter
 import argparse
 import csv
 
-from oass import indexed
+from oass import join, join_figure
 from oass.study import (INPUTS, check_inputs, read, selections, measurements,
                         exact_results, timings, candidate_checks)
 
@@ -159,13 +159,21 @@ def make_tables():
         lines = [" & ".join(map(str, row)) + r" \\" for row in rows]
         blocks.append(r"\newcommand{\rows" + name + "}{%\n" + "\n".join(lines) + "\n}")
 
-    rows = []
-    for d, name in zip(D, datasets):
-        orders = [r for r in physical if r["dataset"] == d]
-        rows.append([name, len({r["selected_set_id"] for r in orders}), f"{len(orders):,}",
-                     f"{sum(r['replay_match_count'] for r in orders):,}"])
-    rows.append([r"\midrule Total", len(exact), f"{len(physical):,}",
-                 f"{sum(r['replay_match_count'] for r in physical):,}"])
+    def replay_row(name, orders):
+        # An extremal order already covered by another role stays in the main check.
+        extrema = {"test_extreme_min", "test_extreme_max"}
+        assert all(r["roles"] for r in orders)
+        main = [r for r in orders if set(r["roles"]) - extrema]
+        sets = {r["selected_set_id"] for r in main}
+        assert sets == {r["selected_set_id"] for r in orders}
+        return [name, len(sets), f"{len(main):,}", len(orders) - len(main),
+                f"{sum(r['replay_match_count'] for r in orders):,}"]
+
+    rows = [replay_row(name, [r for r in physical if r["dataset"] == d])
+            for d, name in zip(D, datasets)]
+    total = replay_row(r"\midrule Total", physical)
+    assert total[1:] == [47, "4,931", 40, "49,710,000"]
+    rows.append(total)
     block("Replay", rows)
     rows = []
     labels = {"noext": "NoExt", "all": "All"}
@@ -248,7 +256,8 @@ def make_tables():
             rows.append([name if key == "global_min" else "", selectors[key],
                          *[f"{x:.2f}" for x in ratios], f"({plain}, {bounded})"])
     block("Bound", rows)
-    indexed.tables(block, write_csv, selectors, arm)
+    block("JoinRuntime", join.export(out, write_csv))
+    join_figure.draw(join_figure.case(), out)
 
     # Figure 4 uses the full permutation distribution, including tied orders.
     bars = []

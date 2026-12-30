@@ -1,15 +1,17 @@
-# Statistics in Conflict: Order-Aware Selection of Multivariate Statistics for Cardinality Estimation
+# Order-Aware Statistics Selection for Cardinality Estimation
 
-**OASS · Reproduction package for RQ1–RQ4**
+**OASS · Offline reproduction of the paper's RQ1–RQ4**
 
-This snapshot contains the numerical inputs, scoring code and analysis used to
-rebuild the accuracy, priority sensitivity, selection cost and indexed access-path results.
-All inputs are in this repository. No database, credentials, Git LFS or
-additional workload downloads are needed for the analysis.
+Recompute accuracy, shared-priority sensitivity, selection cost, and the
+three-table DMV11 Join execution results from archived measurements.
+All numerical inputs are included. No database, credentials, private repository,
+Git LFS, benchmark rows or extra downloads are needed after dependency installation.
+This reproduces recorded timings; it does not promise identical execution times
+on other hardware.
 
 ## Run
 
-Use Python 3.12. From the root of a fresh checkout on Linux or macOS:
+Use Python 3.12. In a fresh checkout on Linux or macOS:
 
 ```sh
 python3 -m venv .venv
@@ -20,71 +22,71 @@ python3 reproduce.py --out runs/paper
 python3 verify.py --out runs/paper
 ```
 
-The last three commands work offline once the packages are installed. Do not use
-Python's optimization flag (-O), which disables validation. The script checks
-[SHA-256 digests](inputs/SHA256SUMS) before reading the inputs. It exits on a
-failed consistency check. The output directory can be changed with `--out`.
+The last three commands work offline. The declared NumPy and Matplotlib versions
+are the versions tested for this snapshot. Run without `-O`, which disables
+assertions. `inputs/SHA256SUMS` identifies every bundled input. Outputs go only
+to the requested `--out` directory.
 
-| Question | Recomputed from | Files under the output directory |
-| --- | --- | --- |
-| RQ1. Which statistics and deployment order improve accuracy? | 1,940,000 planner row estimates, Test truths and 328 logical arms | accuracy.csv, rq1-budget-curves.pdf |
-| RQ2. How much does a shared order matter? | Per-occurrence coefficients and 47 distinct selected sets across 64 budget slots | risk.csv, rq2-b8-order-spread.pdf, rq2-decomposition.pdf |
-| RQ3. What does selection cost? | Per-repeat timings, candidate scores and forced-depth records | timing.csv and the Time and Bound blocks in tables.tex |
-| RQ4.1–2. How often do estimates change the chosen path? | Indexed configuration means and paired change counts, with Bitmap injection off and on | indexed.csv, bitmap.csv, priority.csv |
-| RQ4.3. Does training on predicate subsets help? | A separate paired DMV11 study with row estimates, truths and fixed-plan costs | tasks.csv |
+| Paper question | Numerical inputs | Outputs |
+|---|---|---|
+| RQ1: selection and deployed accuracy | 1,940,000 physical estimates and 328 logical arms | `accuracy.csv`, `rq1-budget-curves.pdf` |
+| RQ2: shared-order uncertainty | occurrence coefficients and 47 selected sets | `risk.csv`, `rq2-b8-order-spread.pdf`, `rq2-decomposition.pdf` |
+| RQ3: selection cost | saved candidate scores and per-repeat search timings | `timing.csv`, Time and Bound table blocks |
+| RQ4: downstream Join execution | 130,000 natural-plan cells and 19,968 timing values | `join.csv`, `join-contrasts.csv`, `join-summary.json`, `join-priority-case.pdf` |
 
-`tables.tex` contains the ten data blocks used in the manuscript and the
-risk decomposition coordinates. It is a LaTeX include file. The PDFs and CSV
-files can be viewed without TeX. The standalone decomposition plot uses the
-same coordinates as the manuscript.
+`tables.tex` supplies the data rows of Tables 3–10 and Figure 4 coordinates.
+Figure 5 also exports SVG and ordered DOT trees. These are generated from
+predicate-free case nodes, not a redistributed finished figure.
 
 ## Checks to try
 
-* **RQ1.** Compare the Joint-Greedy learned order and canonical diagnostic at B8
-  on the same sets. The relative reduction in four-workload mean MALE is about
-  8.1%. The deployed Global-Min order comes from Train. Its Test MALE is below
-  the minimum over all Test orders of the fixed Nominal set on all four workloads.
-* **RQ2.** Average the eight dataset × B5/B8 slots equally before taking ratios.
-  Compared with Nominal, Global-Max reduces worst-case MALE by 10.64% and
-  uniform-order mean MALE by 4.69%. Canonical MALE increases by 2.58%.
-  Test extrema are diagnostic. They never determine a deployment.
-* **RQ3.** Check the three algorithms over 2,670 candidate trials and three
-  repeats. The 24,030 records agree on objectives and witnesses. Of 852 forced
-  rounds, 820 finished and 32 timed out. A timeout is censored at 120 seconds.
-
-* **RQ4.** Enabling Bitmap injection changes 35,063 plans across 680,000
-  pairs with no root estimate changes. On Global-Min sets, Train-Min saves
-  0.131% in mean TCPC relative to Train-Max with injection on (equal dataset
-  weights). In the separate DMV11 experiment, Hybrid saves 0.316% relative
-  to Root. TCPC measures modeled cost, not elapsed time.
-
-See the [input dictionary and methods](METHODS.md) and the
-[experiment protocol](PROTOCOL.md).
-
-## Scope
-
-This is a reproduction from recorded measurements. It recomputes RQ1 metrics
-from individual observations, computes RQ2 risks from coefficients, replays
-Train decisions from saved scores and analyzes RQ3 timings. It rebuilds Tables 9–10
-from recorded group summaries and Table 11 from paired observations. It does not build
-the instrumented PostgreSQL server, recollect coefficients, regenerate all
-Train candidate scores, rerun the original timing sessions or rerun the database cost oracle.
-The public inputs contain derived numerical measurements and object identifiers.
-They omit the original database rows, SQL text and database clusters.
+- **RQ1–RQ3:** replay frozen Train choices; recompute physical MALE/Q-error,
+  exact shared-order distributions and timing summaries. The 256 budgeted arms
+  have 2,560,000 logical cells, distinct from 1,940,000 unique physical cells.
+- **Replay (Table 3):** 4,931 main orders and 40 additional Test-extremum-only
+  orders. Orders with a main role count there even if also extremal. Total
+  recorded agreement: 49,710,000 cells. Only 4,876 preselected orders enter the
+  sampled priority-sensitivity population.
+- **Join (Table 10):** medians of three executions, weighted by 801/128 and
+  9,199/384. Global-Min Canonical → Train-Min reduces estimated workload time
+  by 4.46% (difference −336 s, paired 95% CI [−558, −115] s).
+  Nominal Canonical → Global-Min Train-Min gives 1.94%, with a CI crossing zero.
+- **Concentration:** the top 1/10/100 sampled C−D contributions account for
+  28.30%/91.54%/111.59% of net savings. Negative contributions allow >100%.
+  Omitting the top 1/10 and reweighting to original stratum sizes gives
+  3.27%/0.43%; this is descriptive sample sensitivity.
+- **Figure 5:** query `001510`, Canonical 8.971 s versus Train-Min 0.735 s,
+  12.21× using unrounded medians. It is not the largest contributor `004516`.
 
 ## Paper crosswalk
 
-| Paper | Inspect |
-| --- | --- |
-| Table 2 | Replay agreement counts in `tables.tex` |
-| Table 3 and Figure 2 | `accuracy.csv` and the budget curves |
-| Tables 4–6 and Figures 3–4 | `risk.csv`, order spread and decomposition |
-| Tables 7–8 | `timing.csv` and the Time and Bound blocks |
-| Tables 9–10 | `indexed.csv`, `bitmap.csv`, `priority.csv` and the Cost and Priority blocks |
-| Table 11 | `tasks.csv` and the TaskCost block |
+| Paper | Artifact |
+|---|---|
+| Tables 1–2; Figure 1 | literature, strategy comparison and illustration; no measured table rows |
+| Table 3 | Replay block, main/additional orders separated |
+| Table 4; Figure 2 | Accuracy block, `accuracy.csv`, budget curves |
+| Tables 5–7; Figures 3–4 | Risk/Structure/Comparisons blocks, `risk.csv`, spread/decomposition |
+| Tables 8–9 | Time/Bound blocks, `timing.csv` |
+| Table 10; Figure 5; §6.6 | JoinRuntime block, Join CSV/JSON and `join-priority-case.pdf` |
 
-[Expected outputs](expected/) let readers inspect results immediately.
-The checker compares seven CSVs (floating-point tolerance 1e-10 relative
-or 1e-12 absolute), the formatted tables and Figure 4 coordinates. It
-checks PDF headers only. Plot rendering can vary with fonts and platform.
-Figure 1 is illustrative and Table 1 is a literature comparison.
+[Expected outputs](expected/) are validation targets, not calculation inputs.
+`verify.py` compares five CSVs, the complete Join summary, formatted table rows
+and Figure 4 coordinates. It checks the four generated PDFs' headers; rendering
+may differ with fonts and platform. Unit tests also check Figure 5's underlying
+MCV mappings, ordered tree structure, rows and loops.
+
+See [METHODS.md](METHODS.md) for fields and formulas and [PROTOCOL.md](PROTOCOL.md)
+for the measurement scope. Earlier indexed/Bitmap/TCPC and predicate-subset
+studies remain [historical material](historical/README.md), outside current-paper
+RQ4 defaults and verification.
+
+## Limits
+
+The package recomputes from saved observations; it does not rebuild PostgreSQL,
+rerun selection, recover SQL predicates or recollect query execution times.
+Original rows, SQL literals, full plans, MCV values and machine paths are excluded.
+Plan hashes and recorded certifications preserve identity links; redacted nodes
+alone cannot independently re-certify predicate equivalence. MCV payload hashes
+check recorded equality, without redistributing the value-bearing payloads.
+The Join Test workload is retrospective; selections and deployment priorities
+were frozen on the new three-table Train tasks before this run's Test census.

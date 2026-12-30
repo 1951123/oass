@@ -38,3 +38,25 @@ recosting separately. TCPC measures modeled cost. Latency requires execution.
 Each run should capture its source revision, input hashes, environment, command,
 seed where applicable, expected matrix, completion status and output hashes.
 Reject incomplete matrices when generating formal summaries.
+
+## Current-paper Join study
+
+RQ4 uses the archived three-table DMV11 experiment only. Train is split into
+nonempty base-table filters, with unit occurrence weight and one shared B8
+budget among 17 two-column MCV candidates. No join or execution outcome tunes
+selection. Freeze NoExt/A/B/C/D/R1–R8 before the Test natural-plan census.
+
+Record all 10,000 Test occurrences under all 13 deployments. Then freeze the
+512-occurrence stratified sample using any-arm physical plan change, before
+warmup or timing. Each query/arm receives one COUNT warmup and three serial
+EXPLAIN ANALYZE executions (TIMING OFF); original bounds are 60 seconds per
+statement and 12 hours for the timing stage. Actual completion is 6,656 warmups
+and 19,968 measurements, no failed or missing cells, over 20,813.76 seconds.
+
+The public artifact is offline. It cannot initiate those database operations.
+It preserves all three timings and computes paired weighted results without
+new selection, sampling, SQL reconstruction or timing. Existing Test exposure
+is disclosed as retrospective. Negative and nonsignificant findings remain:
+A→D's 1.94% point reduction has a confidence interval crossing zero; C→D's
+4.46% is a fixed-set ordering comparison, not a universal selector advantage.
+Historical TCPC experiments are outside current RQ4 outputs.
