@@ -96,60 +96,96 @@ for trial in track["repeats"]:
 PY
 ```
 
-## RQ4 · Indexed paths
+## RQ4 · Three-table Join execution
 
-The indexed runs used a B-tree per candidate attribute. OFF multiplies
-BitmapAnd child selectivities. ON uses applicable multivariate statistics
-to estimate heap fetches. The planner chooses a plan first. True cardinality
-plan cost (TCPC) then prices that fixed plan using exact counts with the hook
-disabled and no reoptimization. All costs use planner units.
+The only Join measurement source is the archived three-table shared-B8 study
+at research source commit `316d55d5417240b77ca5f1038801931238998ae5`.
+`join-provenance.json.gz` lists source-relative filenames and their digests for
+traceability; reproduction never fetches them. The measurement engine is
+PostgreSQL 16.14 revision `f2555611449524e8ccf357308317b212ce816653`.
 
-### Four workloads (Tables 9 and 10)
+The lossless split has `registration` (11,591,877 rows, five filter attributes),
+`geography` (1,775 distinct rows, two attributes), and `registration_status`
+(4,309 distinct rows, four attributes). Two dimension primary keys and the
+fact's `geo_id` and `status_id` foreign-key indexes support the joins. The
+fact has a fixed 30,000-row ANALYZE sample; dimensions use their complete
+contents. Bitmap injection, What-if and intra-query parallelism were disabled.
 
-`indexed.json.gz` contains numerical summaries for 10,000 Test occurrences
-per dataset and setting. [indexed.py](oass/indexed.py) checks set IDs against
-the RQ1 B8 deployments. Use the indexed root measurements here, since these
-came from separate planner runs. These inputs do not include individual plans
-or the full cost ledger for the original 176 logical cases (160 unique
-configurations, 1.6 million measurements, 167,523 distinct pricing keys).
+The original 100,000 Train occurrences produce 250,878 equally weighted,
+nonempty table-local filter tasks (68,481 distinct local SQLs). Duplicates and
+single-attribute tasks remain in the denominator. Pairwise MCV candidates
+number 10/1/6 across the three tables; all 17 have payloads. Target is 100
+and the object-count cap is eight **shared across tables**, without table quotas.
+Training supervises base filters, not join truth, runtime or plan cost.
 
-* `primary` has 136 rows (NoExt plus eight reference and eight reversed
-  deployments on four datasets with two hook settings). Table 9 uses ON.
-  Savings are 100 times one minus the ratio of each mean to the same dataset
-  and setting's NoExt mean. Average reference percentages and MALE equally
-  across datasets. The 64 `reverse` rows give paired reference versus reverse
-  counts. Sum changes over 40,000 pairs per selector and setting.
-* `switches` has 68 paired OFF versus ON counts, including NoExt. These
-  compare hook settings while holding the deployment fixed.
-* `priority` contains 16 matched Train-Min/Train-Max summaries for
-  Joint-Greedy and Global-Min sets. For both metrics in Table 10, divide
-  the Train-Min test mean by the Train-Max test mean before computing the
-  percentage saving. Average four percentages and sum plan switches.
-  For paired costs, `wtl` counts lower, equal and higher costs for the
-  first order (reference or Train-Min).
+Eight selection methods were trained. Only Nominal and Global-Min sets enter
+this predeclared execution comparison. Nominal allocates 5/0/3 objects;
+Global-Min allocates 7/0/1. The arm map is:
 
-### DMV11 training tasks (Table 11)
+| Arms | Set | Shared priority |
+|---|---|---|
+| NoExt | empty | ordinary statistics only |
+| A / B | Nominal | Canonical / exact Train-Min for that set |
+| C / D | Global-Min | Canonical / exact Train-Min for that set |
+| R1–R8 | same Global-Min set | eight independent uniform shuffles, with replacement |
 
-All three Global-Min B8 treatments used 55 candidates and the same 10,000
-sampled Train parents. Root was refit on this sample. Subsets used three
-uniformly sampled strict subsets of at least two attribute groups for each
-of 8,175 eligible parents. Hybrid weighted the two mean losses equally
-under one priority. The primary comparison is Hybrid versus Root.
+Only within-table relative priority matters. Duplicate or equivalent draws
+retain their original weight 1/8; they are not resampled. Inner exactness for
+one set is not global optimality of outer greedy selection.
 
-`task-sample.json.gz` has one record per Test occurrence in occurrence ID
-order. Each record contains [truth, Root, Hybrid, Subsets, scopes]. Each
-treatment stores [estimated rows, TCPC]. Each scope stores [truth, Root rows,
-Hybrid rows, Subsets rows]. Only numerical fields are distributed. Test uses
-injection ON and common BitmapAnd candidate subsets, up to three per parent.
-For each of 8,226 covered parents average absolute log error over its scopes
-before averaging across parents (24,506 scopes total). Floor truths at one.
-Root MALE and cost use all 10,000 parents. Costs in tasks.csv are relative
-to the separate Root control for savings and paired counts. The concentration
-share divides the sum of the largest 100 absolute cost differences by the
-total absolute difference. A blank share means no differences.
+### Public input fields
 
-During subset truth collection, the first 7,294 of 8,714 new COUNT tasks
-did not explicitly disable parallel workers. The remaining 1,420 did.
-All succeeded on the fixed snapshot. These records support accuracy and
-cost analysis only. Changes in selected objects preclude isolating a causal
-effect of subset accuracy on cost.
+All five files are ordinary gzip JSON read by `oass.study.read`:
+
+- `join-design`: candidate IDs/columns, global orders and table projections,
+  fixed seeds, engine/source revisions, and 512 frozen sample IDs with
+  stratum, N_h, n_h and inverse-inclusion weight. No protocol paths or SQL.
+- `join-census`: occurrence ID → final truth and 13 arms. Each arm holds
+  each table's `[Plan Rows, truth, nonempty_filter]`, final Join Plan Rows,
+  and full ordered physical-plan identity hash. All 130,000 cells are present.
+- `join-timing`: 512 occurrences ×13 arms with all three server Execution Time
+  values in milliseconds, recorded status counts and plan identity hash.
+  The four successful statuses represent one COUNT warmup and three executions;
+  warmup durations do not enter the execution medians.
+- `join-case`: query `001510` C/D deployments, original OID-to-candidate mapping,
+  payload hashes and selected MCV events; natural and all three measured trees
+  retain only operator, parent relationship, relation/index, Plan Rows, Actual
+  Rows and Actual Loops. Predicates and value-bearing fields are removed.
+- `join-provenance`: source commit and input hashes, with relative filenames.
+
+### Recalculation
+
+`oass/join.py` adapts the paper's original derivation. It never reads expected
+outputs. Base MALE averages 25,123 nonempty filters; final Join MALE averages
+10,000 occurrences. Both use `abs(log(max(1, estimate)/max(1, truth)))`.
+The COUNT Aggregate output is not used as Join cardinality, and parameterized
+per-loop scan estimates are not substituted for full base-filter estimates.
+
+Recompute the plan-change stratum from all 13 hashes: 801 changed and 9,199
+unchanged occurrences. The frozen sample is 128 and 384, respectively.
+For each occurrence/arm take the median of three recorded execution times,
+then sum with weights N_h/n_h. These are workload-total estimates, not full
+Test runtime measurements. Random averages the eight order-level metrics.
+
+For paired differences y=B−A (seconds), estimate `sum_h N_h mean(y_h)`.
+Its design-based variance is `sum_h N_h (N_h−n_h) s_h²/n_h`; report the
+normal interval ±1.96 standard errors. All 512×13 pairs are complete.
+The interval concerns query sampling with finite-population correction, not
+cross-host variation or the uncertainty of resampling the eight orders.
+
+Risk uses only P={C,D,R1,…,R8}. For each query m is the smallest median in P.
+Compute D's indicator `T_D>2m` minus the mean of eight random indicators, and
+apply the same paired stratified calculation in percentage-point units.
+A, B and NoExt never enter m. This per-query minimum is not deployable as
+one shared priority.
+
+For concentration, rank the sampled occurrences by weighted C−D savings.
+Divide top-k savings by the **net** sum, including regressions. For omission
+checks retain original N_h and replace weights by N_h/(n_h−k_h), separately
+for each stratum; these are sample sensitivity checks, not new measurements.
+
+`oass/join_figure.py` uses the execution whose time equals each arm's median.
+It resolves MCV events through deployment OIDs, checks recorded payload equality,
+and preserves ordered outer/inner inputs. Materialize shares its child's box;
+its loop count includes the first execution. Only COUNT is omitted. This
+rebuilds Figure 5 from counters and structure, without publishing predicates.
