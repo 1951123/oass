@@ -1,7 +1,7 @@
 # Exact sample reconstruction maps
 
 Seven ordered ordinal/metadata maps, 156,084 tuple positions. Licensed CC BY 4.0
-as described in [NOTICES](../NOTICES.md). These contain no original tuple values.
+as described in [NOTICES](../docs/NOTICES.md). These contain no original tuple values.
 
 Ordinals are one-based CSV records after the header, not file lines or database
 addresses. Preserve their order and dimension IDs. The sample header's totalrows

@@ -51,7 +51,7 @@ Smoke uses synthetic tables. It checks native sample replay,
 What-if/physical priority agreement, MCV contents/OIDs, real coefficient replay,
 selection and three-table paired execution. All response files stay local.
 
-To run the full protocol from an empty directory:
+Run the full protocol from the artifact root with a separate empty output directory.
 
 ```sh
 ./full.sh /absolute/new-full-run /absolute/data.tar.gz \

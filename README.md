@@ -75,7 +75,7 @@ and Figure 4 coordinates. It checks the four generated PDFs' headers; rendering
 may differ with fonts and platform. Unit tests also check Figure 5's underlying
 MCV mappings, ordered tree structure, rows and loops.
 
-See [METHODS.md](METHODS.md) for fields and formulas and [PROTOCOL.md](PROTOCOL.md)
+See [METHODS.md](docs/METHODS.md) for fields and formulas and [PROTOCOL.md](docs/PROTOCOL.md)
 for the measurement scope. Earlier indexed/Bitmap/TCPC and predicate-subset
 studies remain [historical material](historical/README.md), outside current-paper
 RQ4 defaults and verification.
@@ -87,8 +87,8 @@ path. Real synthetic Smoke passed. A fresh independent run completed preparation
 Train selection, RQ1–RQ2 physical evaluation and RQ3. This is the final scope
 of independent database validation. RQ4 uses the paper's archived three-table
 measurements, recomputed by Quick. **The full end-to-end workflow including a
-fresh formal Join run has not been validated.** These levels are not implied by Quick. See [fresh-run commands and actual coverage](FRESH.md) and
-[rights and inputs](NOTICES.md).
+fresh formal Join run has not been validated.** These levels are not implied by Quick. See [fresh-run commands and actual coverage](docs/FRESH.md) and
+[rights and inputs](docs/NOTICES.md).
 
 ## Limits
 

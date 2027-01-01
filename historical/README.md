@@ -24,7 +24,7 @@ disabled and no reoptimization. All costs use planner units.
 ### Four workloads (Tables 9 and 10)
 
 `indexed.json.gz` contains numerical summaries for 10,000 Test occurrences
-per dataset and setting. [indexed.py](oass/indexed.py) checks set IDs against
+per dataset and setting. [indexed.py](../oass/indexed.py) checks set IDs against
 the RQ1 B8 deployments. Use the indexed root measurements here, since these
 came from separate planner runs. These inputs do not include individual plans
 or the full cost ledger for the original 176 logical cases (160 unique

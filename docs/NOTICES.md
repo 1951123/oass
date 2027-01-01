@@ -1,7 +1,7 @@
 # Rights and distribution scope
 
 Research-authored code that the authors have the right to release is distributed
-under [MIT](LICENSE). Third-party code is not relicensed: its original licenses,
+under [MIT](../LICENSE). Third-party code is not relicensed: its original licenses,
 copyright notices and source attribution apply.
 
 The seven research-generated ordinal maps under `samples/` and their metadata
@@ -24,8 +24,8 @@ interfaces without redistributing the full server.
 
 The query/label pickle field definitions follow the public AreCEL benchmark:
 `sfu-db/AreCELearnedYet`, commit `aa52da7768023270bad884232972e0b77ec6534a`.
-Its [MIT notice](licenses/AreCEL.txt) is retained. The PostgreSQL
-[license](licenses/PostgreSQL.txt) is included for the minimal patch.
+Its [MIT notice](../licenses/AreCEL.txt) is retained. The PostgreSQL
+[license](../licenses/PostgreSQL.txt) is included for the minimal patch.
 The Join sampler stores the original deterministic hash ranking over all 10,000
 possible occurrence IDs. Restricting this ranking to fresh census strata exactly
 preserves the frozen sampler, without including historical stratum membership or
