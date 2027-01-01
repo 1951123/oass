@@ -76,9 +76,7 @@ may differ with fonts and platform. Unit tests also check Figure 5's underlying
 MCV mappings, ordered tree structure, rows and loops.
 
 See [METHODS.md](docs/METHODS.md) for fields and formulas and [PROTOCOL.md](docs/PROTOCOL.md)
-for the measurement scope. Earlier indexed/Bitmap/TCPC and predicate-subset
-studies remain [historical material](historical/README.md), outside current-paper
-RQ4 defaults and verification.
+for the measurement scope.
 
 ## Fresh measurements
 

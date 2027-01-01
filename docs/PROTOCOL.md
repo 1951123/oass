@@ -32,8 +32,6 @@ Report Test cardinality error and order sensitivity separately. Label sampled
 extrema and exact extrema explicitly. A Test extremum is a diagnostic and
 must never determine the deployed order. Report coefficient collection,
 loading and selection times separately, alongside hardware and run counts.
-For indexed paths, record the engine configuration, selected plan and fixed-plan
-recosting separately. TCPC measures modeled cost. Latency requires execution.
 
 Each run should capture its source revision, input hashes, environment, command,
 seed where applicable, expected matrix, completion status and output hashes.
@@ -61,4 +59,3 @@ a dedicated database and user-supplied inputs.
 The Join Test workload is retrospective. We report negative and nonsignificant
 results. The interval for A→D's 2.06% point reduction crosses zero. The 4.55%
 reduction for C→D applies to reordering a fixed set.
-Historical TCPC experiments are outside current RQ4 outputs.

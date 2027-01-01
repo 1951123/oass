@@ -81,7 +81,7 @@ Archived timings reflect one measurement environment and are not speed guarantee
 The lossless three-table split has registration (11,591,877 rows), geography
 (1,775 rows) and registration_status (4,309 rows). The fact has a 30,000-row
 sample; dimensions use all rows. Two foreign-key indexes support the joins.
-No TCPC or Bitmap injection is used. The 17 two-column candidates share B8.
+The 17 two-column candidates share B8.
 The Train objective uses 250,878 nonempty local filter occurrences; it does not
 supervise join truth, runtime or plan cost. Nominal selects 5/0/3 objects across
 the tables; Global-Min selects 7/0/1.
