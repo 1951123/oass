@@ -19,19 +19,35 @@ The registry also verifies CSV and workload member hashes. The upstream pickle
 contains partition containers; only the explicitly requested Train or Test
 partition is used, never Valid. Do not accept a different archive silently.
 
-```sh
-git clone https://github.com/postgres/postgres.git upstream-postgres
-# Choose absolute paths and an unused local socket port.
-./full.sh /absolute/new-run /absolute/data.tar.gz \
-  /absolute/upstream-postgres /absolute/python 5688 prepare
-python3 smoke.py --dsn 'host=/absolute/new-run/socket port=5688 dbname=oass' \
-  --out /absolute/new-smoke-output
+Run the following block from the artifact root as a non-root user with the
+Python environment active. Set `archive` to the downloaded file, choose a
+new, short absolute `run` path without spaces and use a free port.
+`prepare` stops its server on exit. The subshell restarts that same cluster
+for Smoke and stops it on exit, including when the check fails.
+
+```bash
+(
+  set -euo pipefail
+  archive=/absolute/data.tar.gz
+  run="$HOME/oass-smoke"
+  port=5688
+  py=$(command -v python3)
+  upstream="$PWD/upstream-postgres"
+  git clone https://github.com/postgres/postgres.git "$upstream"
+  ./full.sh "$run" "$archive" "$upstream" "$py" "$port" prepare
+
+  ctl="$run/prepare/pg-install/bin/pg_ctl"
+  opts="-k $run/socket -p $port -c listen_addresses='' -c autovacuum=off"
+  opts+=" -c max_parallel_workers=0 -c max_parallel_workers_per_gather=0"
+  opts+=" -c default_statistics_target=100"
+  "$ctl" -D "$run/pgdata" -l "$run/postgres.log" -o "$opts" -w start
+  trap '"$ctl" -D "$run/pgdata" -m fast -w stop' EXIT
+  "$py" smoke.py --dsn "host=$run/socket port=$port dbname=oass" \
+    --out "$run/smoke"
+)
 ```
 
-The prepare command stops its server on exit. Start its dedicated server before
-calling Smoke, and stop it afterwards (use the built `pg_ctl`, existing PGDATA,
-`listen_addresses=''`, and the same socket/port). Smoke uses synthetic tables;
-it does not claim official workload coverage. It checks native sample replay,
+Smoke uses synthetic tables. It checks native sample replay,
 What-if/physical priority agreement, MCV contents/OIDs, real coefficient replay,
 selection and three-table paired execution. All response files stay local.
 
@@ -113,8 +129,10 @@ The independent database run started with
 `e0b513c9bfe70c0262a82eb59ce85c1a22b8d0df`; entry-only fixes used
 `3ecc6558f6ba331d8ffcc557ae013c596cb10d01`. Before RQ3, reporting/entry fixes
 used `c0ef44c69006616f7df084479196ca4c81a2bc6e`; scientific computation modules
-were unchanged. Later acceptance-description revisions are documentation only
-and do not imply a new Smoke or database run.
+were unchanged. The final launcher pins the artifact's Git directory after extracting
+the PostgreSQL source so that Git reads the upstream clone during the build.
+This startup fix and the revised Smoke instructions have not been used for
+another database run.
 
 Quick's RQ4 inputs represent 130,000 archived natural EXPLAIN observations,
 512 fully paired sample queries, and 19,968 timed executions (plus 6,656

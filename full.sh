@@ -21,9 +21,6 @@ if test ! -e "$run/code"; then
  printf '%s\n' "$archive" > "$run/archive-path.txt"
 fi
 code="$run/code"
-# Stage scripts run from the writable source copy; Git identity still belongs
-# to the public checkout, not to the runtime's filesystem ancestors.
-export GIT_DIR="$here/.git"
 step() {
  local label=$1; shift
  if test -f "$run/done/$label"; then return; fi
@@ -34,6 +31,9 @@ step() {
 }
 py() { local label=$1 file=$2; shift 2; step "$label" "$python" "$code/$file" "$@"; }
 step build "$code/prepare/build.sh" "$upstream" "$run/prepare" 4
+# Only pin the copied stages to the artifact after build.sh has archived
+# PostgreSQL. An exported GIT_DIR overrides git -C in the upstream clone.
+export GIT_DIR="$here/.git"
 pg="$run/prepare/pg-install/bin"
 step initdb "$pg/initdb" -D "$run/pgdata" --locale=C --encoding=UTF8 -A trust
 mkdir -p "$run/socket"
