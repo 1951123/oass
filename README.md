@@ -84,9 +84,10 @@ RQ4 defaults and verification.
 
 The `fresh/` code and licensed `samples/` maps provide the separate database
 path. Real synthetic Smoke passed. A fresh independent run completed preparation,
-Train selection, RQ1–RQ2 physical evaluation and RQ3; it is paused before the
-three-table Join stage. **Full acceptance is not yet complete.** These levels are
-not implied by Quick. See [fresh-run commands and actual coverage](FRESH.md) and
+Train selection, RQ1–RQ2 physical evaluation and RQ3. This is the final scope
+of independent database validation. RQ4 uses the paper's archived three-table
+measurements, recomputed by Quick. **The full end-to-end workflow including a
+fresh formal Join run has not been validated.** These levels are not implied by Quick. See [fresh-run commands and actual coverage](FRESH.md) and
 [rights and inputs](NOTICES.md).
 
 ## Limits

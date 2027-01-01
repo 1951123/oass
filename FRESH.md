@@ -1,7 +1,9 @@
 # Fresh Smoke and Full measurements
 
-**Acceptance is paused after RQ3; the fresh Join stage has not started.**
-Quick's archived results do not certify this path.
+**Independent database validation is complete through RQ3.** RQ4 uses the
+paper's archived three-table measurements. A fresh formal Join run was not
+executed in this acceptance, so the entire Full workflow is not end-to-end
+validated. Quick's archived results do not certify that unexecuted path.
 Use a fresh Linux x86-64 checkout, Python 3.12.3 and an empty run directory.
 Required existing tools: Git, GCC, make, patch, bison, flex, Perl, pkg-config,
 Python development tools and ordinary TeX/plot tools only for optional rendering.
@@ -95,7 +97,31 @@ A/B took 1,837.51 seconds including loading and out-of-search checks; the bounde
 stage took 7,239.78 seconds with process peak RSS 440.67 MiB. Those measurements
 are hardware-dependent and do not replace the paper's archived timings.
 The run occupied approximately 9.1 GiB before any Join work. The dedicated server
-was stopped at the researcher's requested RQ3 boundary. No new Join preparation,
-census, sampling or timing was performed; the three-table Full path therefore
-remains unaccepted. Resume with the same run and `join` only when that work is
-authorized. Existing completion markers retain the completed stages and clocks.
+was stopped at the RQ3 boundary. No new Join preparation, census, sampling or
+timing was performed. This is the final validation scope, not a claim that the
+remaining three-table Full path passed. The complete Join implementation and
+commands above remain available for users to run themselves. Existing run
+records and completion markers are retained; archived Join measurements have
+not been copied into the fresh run.
+
+
+### Source versions and archived Join coverage
+
+Synthetic Smoke ran at public commit
+`3ecc6558f6ba331d8ffcc557ae013c596cb10d01`.
+The independent database run started with
+`e0b513c9bfe70c0262a82eb59ce85c1a22b8d0df`; entry-only fixes used
+`3ecc6558f6ba331d8ffcc557ae013c596cb10d01`. Before RQ3, reporting/entry fixes
+used `c0ef44c69006616f7df084479196ca4c81a2bc6e`; scientific computation modules
+were unchanged. Later acceptance-description revisions are documentation only
+and do not imply a new Smoke or database run.
+
+Quick's RQ4 inputs represent 130,000 archived natural EXPLAIN observations,
+512 fully paired sample queries, and 19,968 timed executions (plus 6,656
+warmups). Recomputed fixed-Global-Min-set reordering reduces weighted time by
+4.55%; the overall strategy comparison reduces it by 2.06%, with its paired
+95% interval crossing zero. The top ten queries contribute 89.92% of the net
+fixed-set saving. Figure 5 retains the measured archived plans for 001510.
+These are archived results, not fresh RQ4 measurements or guarantees for another
+machine. Quick recomputes the table, paired intervals and concentration from
+those inputs.
