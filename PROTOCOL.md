@@ -51,12 +51,13 @@ Record all 10,000 Test occurrences under all 13 deployments. Then freeze the
 warmup or timing. Each query/arm receives one COUNT warmup and three serial
 EXPLAIN ANALYZE executions (TIMING OFF); original bounds are 60 seconds per
 statement and 12 hours for the timing stage. Actual completion is 6,656 warmups
-and 19,968 measurements, no failed or missing cells, over 20,813.76 seconds.
+and 19,968 measurements, no failed or missing cells, in the archived run.
 
-The public artifact is offline. It cannot initiate those database operations.
+The default Quick entry is offline. The separate fresh-measurement entry uses
+a dedicated database and user-supplied inputs.
 It preserves all three timings and computes paired weighted results without
 new selection, sampling, SQL reconstruction or timing. Existing Test exposure
 is disclosed as retrospective. Negative and nonsignificant findings remain:
-A→D's 1.94% point reduction has a confidence interval crossing zero; C→D's
-4.46% is a fixed-set ordering comparison, not a universal selector advantage.
+A→D's 2.06% point reduction has a confidence interval crossing zero; C→D's
+4.55% is a fixed-set ordering comparison, not a universal selector advantage.
 Historical TCPC experiments are outside current RQ4 outputs.

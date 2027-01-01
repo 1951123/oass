@@ -112,53 +112,23 @@ def evaluate(ids, columns, records, physical):
     """Score all orientations, with one loss table per eligibility mask."""
     ids = sorted(ids)
     edge_endpoints = [columns[c] for c in ids]
-    n = len(records)
+    n = records['n']
     assert n == 10000
-    truth, baseline, rel_tuples, base_sel = np.array([r[:4] for r in records]).T
-    truth = np.maximum(truth, 1)
-    grouped = defaultdict(list)
-    by_id_simple = {cid: np.full(n, np.nan) for cid in ids}
-    by_id_stat = {cid: np.full(n, np.nan) for cid in ids}
-    for i, (_, _, _, _, coefs) in enumerate(records):
-        mask = 0
-        for j, cid in enumerate(ids):
-            if cid in coefs:
-                simple, stat = coefs[cid]
-                assert simple > 0 and stat >= 0
-                by_id_simple[cid][i], by_id_stat[cid][i] = simple, stat
-                mask |= 1 << j
-        grouped[mask].append(i)
-    rows_by_match = {}
-    match_loss = {}
-    f_min = f_max = 0.0
-    for mask, indices_list in grouped.items():
-        idx = np.asarray(indices_list, dtype=np.int64)
-        values: dict[tuple[int, ...], float] = {}
-        row_losses: list[np.ndarray] = []
-        for match in maximal_matchings(mask, edge_endpoints):
-            if not match:
-                raw = baseline[idx]
-            else:
-                remaining = base_sel[idx].copy()
-                product = np.ones(len(idx), dtype=np.float64)
-                for j in sorted(match, key=lambda z: ids[z]):
-                    remaining /= by_id_simple[ids[j]][idx]
-                    product *= by_id_stat[ids[j]][idx]
-                raw = rel_tuples[idx] * (product * remaining)
-            if np.isnan(raw).any() or (raw < 0).any():
-                raise ValueError("Invalid model replay value")
-            estimate = np.minimum(np.maximum(np.rint(raw), 1.0), 1e100)
-            rows_by_match[mask, match] = estimate
-            losses = np.abs(np.log(estimate) - np.log(truth[idx]))
-            values[match] = math.fsum(map(float, losses))
-            row_losses.append(losses)
-        if not values:
-            raise ValueError(f"No maximal matching for eligibility mask {mask}")
-        stacked = np.vstack(row_losses)
+    grouped = {}; rows_by_match = {}; match_loss = {}; f_min = f_max = 0.
+    for group in records['groups']:
+        mask = group['mask']; idx = group['positions']; grouped[mask] = idx
+        entries = {tuple(x['matching']): x for x in group['matches']}
+        assert set(entries) == set(maximal_matchings(mask, edge_endpoints))
+        values = {}; losses = []
+        for match, entry in entries.items():
+            v = np.asarray(entry['losses']); assert len(v) == len(idx) and np.isfinite(v).all() and (v >= 0).all()
+            values[match] = math.fsum(map(float, v)); losses.append(v)
+            rows_by_match[mask, match] = np.array(entry['row_classes'])
+        stacked = np.stack(losses)
         f_min += math.fsum(map(float, np.min(stacked, axis=0)))
         f_max += math.fsum(map(float, np.max(stacked, axis=0)))
         match_loss[mask] = values
-
+    assert sorted(i for idx in grouped.values() for i in idx) == list(range(n))
 
     canonical = tuple(range(len(ids)))
     def score(order):

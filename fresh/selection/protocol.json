@@ -1,0 +1,58 @@
+{
+  "loss_and_reporting": {
+    "comparison_tie_tolerance": 1e-12,
+    "float_order": "matching edge terms are evaluated in ascending stable candidate ID order; apply final PostgreSQL row clamp once",
+    "greedy_tie_break": "candidate stable ID ascending among exactly tied objective values",
+    "q_error": "max(max(1, Plan Rows)/max(1, true rows), inverse)",
+    "q_error_percentiles": "NumPy linear interpolation per dataset and arm",
+    "raw_zero_selectivity": "preserve true raw zero; final row estimate uses PostgreSQL clamp_row_est and is not epsilon-replaced",
+    "risk_extrema": "enumerate the complete acyclic conflict-orientation space; the uniform-permutation mean weights each orientation score by its number of linear extensions, with total weight k!; arithmetic is deterministic floating point, not exact real arithmetic",
+    "rq1_aggregate": "report every dataset and budget separately; equal-dataset mean MALE is the four-dataset aggregate; no pooled query-level quantile across datasets",
+    "rq2_aggregate": "report weighted occurrence-sum Z and per-occurrence mean; every Train/Test occurrence has weight one",
+    "shared_witness_tie_break": "lexicographically smallest complete stable-ID order among exactly tied shared-order extrema",
+    "strict_improvement": "commit an objective-driven greedy addition only when the binary64 objective strictly decreases; otherwise stop",
+    "training_loss": "absolute log error after PostgreSQL clamp_row_est replay; truth floor max(1, true rows); raw baseline and raw singleton group selectivities are composed for each maximal matching"
+  },
+  "selection_definitions": {
+    "cords": "rank the common pool by normalized Pearson chi-square after NULL/equi-depth/Other categorization (cap 32); ties use the original-value distinct-count factor D(A)D(B)/D(AB), then stable candidate ID; take positive-score prefix up to B; do not optimize workload loss",
+    "global_max": "outer greedy objective G_max, exact maximum shared-order loss for each trial set; RQ1 deploys canonical, RQ2 reports exact shared risk",
+    "global_min": "outer greedy objective G_min, exact minimum shared-order Train loss for each trial set; record each budget's own lexicographically tie-broken witness",
+    "joint_greedy": "append-only Joint-Greedy; score each feasible append under the existing append order, commit only strict improvement and tie-break by stable candidate ID",
+    "local_max": "outer greedy objective F_max, sum of per-occurrence worst admissible matching losses; RQ1 deploys canonical, RQ2 reports exact shared risk",
+    "local_min": "outer greedy objective F_min, sum of per-occurrence best maximal-matching losses; after each frozen budget set, compute and deploy its exact shared-order Train-min witness; report both F_min and realized Z",
+    "nominal": "outer greedy objective Z under the canonical global candidate stable-ID order",
+    "post_stop_budget": "for objective-driven selectors, reuse the stopping set for larger requested budgets; CORDS and StatAdvisor follow their own frozen baseline definitions",
+    "references": "NoExt uses the empty set; ALL uses the full candidate pool in canonical order; neither is budget-specific nor an optimizer",
+    "statadvisor": "use the existing adaptation: each Train task greedily builds a positive-benefit candidate group under canonical Nominal local loss, candidate ties use stable ID; merge identical groups and add feasible groups by descending fixed aggregate benefit, ties by lexicographic group IDs; shared resources count once and benefits are not recomputed"
+  },
+  "scope": {
+    "budget": "unit object-count cap B=1..8",
+    "candidate_pool_rule": "all unordered candidate-attribute pairs co-occurring in official Train predicates",
+    "datasets": [
+      "census13",
+      "forest10",
+      "dmv11",
+      "power7"
+    ],
+    "indexes": "none",
+    "occurrence_weights": 1,
+    "query_scope": "single-table, supported conjunctive full-root predicates",
+    "statistics_kind": "two-column MCV only",
+    "statistics_target": 100,
+    "test_occurrences_per_dataset": 10000,
+    "train_occurrences_per_dataset": 100000,
+    "valid_used": false
+  },
+  "priorities": {
+    "canonical": "lexicographically ascending stable candidate IDs restricted to the frozen set",
+    "diagnostic_arms": "same Joint-Greedy set at each budget under canonical and exact Train shared-minimum order",
+    "joint_learned": "the append order returned by Joint-Greedy",
+    "min_witness": "exact fixed-set Train shared-minimum order, tie-broken lexicographically; Local-Min and Global-Min solve separately for each budget's actual set",
+    "rq2_permutation_sampling": {
+      "k_gt_5": "freeze 100 distinct sampled priorities per set using Python 3.12.3 random.Random seed 6132026, then add canonical, reverse, actual deployment and Test replay min/max witnesses as separately labeled checks",
+      "k_le_5": "measure all k! distinct priorities",
+      "sampling_limit": "sampled physical orders estimate order distributions; they do not replace exact Train/Test model extrema or become Test-selected deployment choices",
+      "selection_freeze": "after Stage 2 selection identities are frozen and before any Test outcomes are accessed"
+    }
+  }
+}

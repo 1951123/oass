@@ -1,0 +1,13 @@
+{
+  "archive_sha256": "5cd33cba7f3d7182ef497e60e7346fb2a7546941590a90a4444913a944958f79",
+  "members": {
+    "data/census13/workload/base.pkl": "492faa529ecc6b212733602fd140a42182439a89d22bcf9c8e8b82db1a5154ba",
+    "data/census13/workload/base-original-label.pkl": "5fd6d187830681b16b3c561f7d0a2a014a7fdbabfa1579db655de8131b0ba451",
+    "data/forest10/workload/base.pkl": "501a3dcfe82ec5742fce4c3dc3b298eabcf78b82dab3a8ff8ad2914a61f4eaea",
+    "data/forest10/workload/base-original-label.pkl": "34d830e6a30b48228ae41e6ae5643fb199e9794b3f36c915fb742af58fdfb974",
+    "data/dmv11/workload/base.pkl": "e37136725ace8f60a6dfcf55529da328ab202d74988538726cff8589ccec65dc",
+    "data/dmv11/workload/base-original-label.pkl": "14b29cc7f28aab5dd85f3bec2e49fe841d4194b7417dcc881459a1d9d9f98d65",
+    "data/power7/workload/base.pkl": "1f270912f529e362545b6da519492a5aff63bdc65ecc10f71674e5779a7247a5",
+    "data/power7/workload/base-original-label.pkl": "d7369b34d2ddc866dbb16c3b2f5147cb10a86832dba54c905ef400bc3514cdf5"
+  }
+}

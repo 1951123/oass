@@ -76,14 +76,14 @@ def derive():
     for q, row in census.items():
         assert set(row["arms"]) == set(ARMS)
         plans[q] = {a: v["physical_sha256"] for a, v in row["arms"].items()}
-        fact[q] = {a: row["arms"][a]["base"]["registration"][0] for a in ("C", "D")}
+        fact[q] = {a: row["arms"][a]["fact_estimate"] for a in ("C", "D")}
         for a, v in row["arms"].items():
             assert set(v["base"]) == set(design_input["table_order"])
-            for estimate, truth, nonempty in v["base"].values():
-                assert estimate >= 1 and truth >= 0
+            for log_error, nonempty in v["base"].values():
+                assert log_error >= 0
                 if nonempty:
-                    local[a].append(loss(estimate, truth))
-            joins[a].append(loss(v["join_rows"], row["truth"]))
+                    local[a].append(log_error)
+            joins[a].append(v["join_loss"])
     assert all(len(local[a]) == 25123 and len(joins[a]) == 10000 for a in ARMS)
     metrics = {a: dict(base=st.mean(local[a]), join=st.mean(joins[a])) for a in ARMS}
     changed = {q for q, p in plans.items() if len(set(p.values())) > 1}
@@ -94,7 +94,8 @@ def derive():
     design = {"changed": (len(changed), 128), "unchanged": (len(plans)-len(changed), 384)}
     assert Counter(x["stratum"] for x in sample.values()) == {k: v[1] for k,v in design.items()}
     times, risks = defaultdict(list), defaultdict(list)
-    differences = {k: defaultdict(list) for k in [*PAIRS, "risk_pp"]}
+    splits = {p: {k: {"sample_pairs":0,"weighted_delta_seconds":0.} for k in ("same_plan","changed_plan")} for p in PAIRS}
+    differences = {k: defaultdict(list) for k in [*PAIRS, "risk_pp", "risk_pp_gt5", "risk_pp_gt10"]}
     sample_cd = {}
     for r in timed:
         q, h = r["query_id"], r["stratum"]
@@ -112,24 +113,30 @@ def derive():
         sample_cd[q] = (h, t["C"], t["D"])
         for a, b in PAIRS:
             differences[a+b][h].append((t[b]-t[a])/1000)
+            item=splits[a+b]["same_plan" if plans[q][a]==plans[q][b] else "changed_plan"]
+            item["sample_pairs"]+=1;item["weighted_delta_seconds"]+=w*(t[b]-t[a])/1000
         fastest = min(t[a] for a in RISK)
-        slow = {a: int(t[a] > 2*fastest) for a in RISK}
-        for a, value in slow.items():
-            risks[a].append(w*value/len(plans))
-        differences["risk_pp"][h].append(100*(slow["D"]-st.mean(slow[a] for a in RANDOM))/len(plans))
+        for threshold in (2,5,10):
+            slow = {a: int(t[a] > threshold*fastest) for a in RISK}
+            for a, value in slow.items():
+                risks[a,threshold].append(w*value/len(plans))
+            key="risk_pp" if threshold==2 else f"risk_pp_gt{threshold}"
+            differences[key][h].append(100*(slow["D"]-st.mean(slow[a] for a in RANDOM))/len(plans))
     assert sample_cd.keys() == sample.keys()
     for a in ARMS:
         metrics[a]["seconds"] = math.fsum(times[a])
         if a in RISK:
-            metrics[a]["risk_gt2"] = math.fsum(risks[a])
+            for threshold in (2,5,10):metrics[a][f"risk_gt{threshold}"] = math.fsum(risks[a,threshold])
     metrics["random_mean"] = {k: st.mean(metrics[a][k] for a in RANDOM) for k in metrics["D"]}
     contrasts = {k: paired(v, design) for k,v in differences.items()}
     for a,b in PAIRS:
         contrasts[a+b]["reduction_pct"] = 100*(1-metrics[b]["seconds"]/metrics[a]["seconds"])
+    shares=concentration(sample_cd,design)
+    shares["plan_change_share_of_net_pct"]=-100*splits["CD"]["changed_plan"]["weighted_delta_seconds"]/shares["net_seconds"]
     return dict(source="archived-three-table-join", metrics=metrics, physical_switches=switches,
                 strata_population_sample=design, deployments=len(ARMS), timed=len(sample),
-                changed_fact_estimates_CD=estimates, savings_concentration_CD=concentration(sample_cd,design),
-                contrasts_seconds_or_risk_pp=contrasts)
+                changed_fact_estimates_CD=estimates, savings_concentration_CD=shares,
+                contrasts_seconds_or_risk_pp=contrasts, plan_switch_contributions=splits)
 
 
 def export(out, write_csv):

@@ -1,0 +1,2426 @@
+{
+  "census13": [
+    {
+      "columns": [
+        "age",
+        "capital_gain"
+      ],
+      "kind": "mcv",
+      "name": "ess_7fff6f333ac3bd19d13b",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "capital_loss"
+      ],
+      "kind": "mcv",
+      "name": "ess_be478f15155b0d09b86f",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "education"
+      ],
+      "kind": "mcv",
+      "name": "ess_6f12cd05fe63493b7a8b",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "education_num"
+      ],
+      "kind": "mcv",
+      "name": "ess_7330891c9aa36dd52928",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "hours_per_week"
+      ],
+      "kind": "mcv",
+      "name": "ess_f043a2de79fa61fe2982",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_b38a2b657bc417afa417",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_8986424b03507765aca4",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_4efdd0ae598f919aba44",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_63b9673a946cf63d3617",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_d3b6dcd9b04c56e24e9f",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_885319e65753df8dffd2",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "age",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_39fac3f416fdf657310c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "capital_loss"
+      ],
+      "kind": "mcv",
+      "name": "ess_9f53423489627081e71b",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "education"
+      ],
+      "kind": "mcv",
+      "name": "ess_41664d6bac42a95a9dc5",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "education_num"
+      ],
+      "kind": "mcv",
+      "name": "ess_617cfc89e63f4e7d6f5a",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "hours_per_week"
+      ],
+      "kind": "mcv",
+      "name": "ess_d1ecce391bd9c149c35f",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_c8ef286e85370ce31e76",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_399567b25d81d7742b59",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_4425ebeba3e1ec4e4c1d",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_2d93992e5b9c0c05ab14",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_0e1a3b11addfab90d4a4",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_f291a5b8ade5962f21ec",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_gain",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_ada932fef80011f91752",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "education"
+      ],
+      "kind": "mcv",
+      "name": "ess_81f8fd8c4c137f7319b8",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "education_num"
+      ],
+      "kind": "mcv",
+      "name": "ess_1e5ccfa0c36bc916f9f2",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "hours_per_week"
+      ],
+      "kind": "mcv",
+      "name": "ess_c5d1a0209d7ec8b3b780",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_4871d7591c5ddf5c5a9c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_65ab153f98ea95d52249",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_a38072daff9ce3ff4b83",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_2b28308fbc78b75faa02",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_571f516c39619cf7f6fa",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_c6c2de06bf77b9e4e254",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "capital_loss",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_6660dd29c7e8dfff2acd",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "education_num"
+      ],
+      "kind": "mcv",
+      "name": "ess_af546b9ad42164f8bfd9",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "hours_per_week"
+      ],
+      "kind": "mcv",
+      "name": "ess_147a86f3a9cef69934b5",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_3a4ec4b26d5ed4203ef1",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_dac57a00358b5b786235",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_7a9ea648657141ee4e64",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_65b47e2edec9604055ec",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_b68a3563c10909a700c2",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_7eb514055bd7e30fff96",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_b2aa4d80fcfae89bf9ad",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "hours_per_week"
+      ],
+      "kind": "mcv",
+      "name": "ess_8c3bfce977dc926691f6",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_a56c7813455df5f9608d",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_53ee181be01e8bdec05f",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_1b082c44df85148f8e78",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_77ce5ef5753f9c176085",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_28b06f5b7b1fe48cdbb6",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_e20f571aab9ac4fbc4e9",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "education_num",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_9d673726ed490f7ebad8",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "marital_status"
+      ],
+      "kind": "mcv",
+      "name": "ess_7f375cca84cad0026b8e",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_66f227bacd9b182a8d87",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_76ec0315ade47b053ce4",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_c96c549f3edf1c2b4798",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_929888c7422d35915569",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_24f5d63bc458d3997872",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hours_per_week",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_62b2da70a67a9e1adb00",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "native_country"
+      ],
+      "kind": "mcv",
+      "name": "ess_1d4383cb09101870902b",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_e3737fbaae101538ba4c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_42d7f157dca6733e3a9c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_6663f9a9cde7571d0bfd",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_172210645821eabbdc92",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "marital_status",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_95f47b4044402413cb7c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "native_country",
+        "occupation"
+      ],
+      "kind": "mcv",
+      "name": "ess_d447a237c2683abe73b6",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "native_country",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_e063702a213c5f03ceef",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "native_country",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_a2bf6525960bb713bb7c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "native_country",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_4431e924180fafba82df",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "native_country",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_0ec11c926d5685e8d4a1",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "occupation",
+        "race"
+      ],
+      "kind": "mcv",
+      "name": "ess_016dd66b9d6fd7ccb600",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "occupation",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_c261be607b3259faf5a9",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "occupation",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_5ab6c45f92be2c1084f3",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "occupation",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_7857be7f50a7842ca2fb",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "race",
+        "relationship"
+      ],
+      "kind": "mcv",
+      "name": "ess_db405dfa60f3d588a481",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "race",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_327f72cebfb48c965041",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "race",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_27da7935722d543a2e1c",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "relationship",
+        "sex"
+      ],
+      "kind": "mcv",
+      "name": "ess_5c9732b1d659ed118b34",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "relationship",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_430f0d81d32d2e433861",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sex",
+        "workclass"
+      ],
+      "kind": "mcv",
+      "name": "ess_8521b547c9392e84f5fb",
+      "schema": "public",
+      "table": "census13",
+      "target": 100
+    }
+  ],
+  "forest10": [
+    {
+      "columns": [
+        "aspect",
+        "elevation"
+      ],
+      "kind": "mcv",
+      "name": "ess_27cb0f350bfa7ef4e663",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "hillshade_3pm"
+      ],
+      "kind": "mcv",
+      "name": "ess_c23f7620aedf31bf19e4",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "hillshade_9am"
+      ],
+      "kind": "mcv",
+      "name": "ess_7bd85a7e5c1e3e1084bb",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "hillshade_noon"
+      ],
+      "kind": "mcv",
+      "name": "ess_11aaf65b7fb24f3c4a85",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "horizontal_distance_to_fire_points"
+      ],
+      "kind": "mcv",
+      "name": "ess_b51c49d57cb91dc9d0ab",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_4efa260b96b91b9333b9",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_85dd05a5a2b382998f5e",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_f8b055fe0d8793383bdc",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "aspect",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_a7e312e7121c633db8ff",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "hillshade_3pm"
+      ],
+      "kind": "mcv",
+      "name": "ess_72818bf63dba6e29467b",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "hillshade_9am"
+      ],
+      "kind": "mcv",
+      "name": "ess_e33eb3a4fce4639a9bef",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "hillshade_noon"
+      ],
+      "kind": "mcv",
+      "name": "ess_e616eed8f7d9d53ac8f9",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "horizontal_distance_to_fire_points"
+      ],
+      "kind": "mcv",
+      "name": "ess_c0e2ab8abfc4ca95a0ee",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_c54203e8e3194c2053c6",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_5903e9fcbacb3ab71b11",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_c5838928f99275f45ef9",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "elevation",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_d527072d74ff65d8e04d",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "hillshade_9am"
+      ],
+      "kind": "mcv",
+      "name": "ess_ccea548e86cc4636317e",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "hillshade_noon"
+      ],
+      "kind": "mcv",
+      "name": "ess_26b3a89b16fe9d5e30d6",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "horizontal_distance_to_fire_points"
+      ],
+      "kind": "mcv",
+      "name": "ess_b7e69350045a91e3b656",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_2e080057488c2421b8fd",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_37b7c7ac5298bc9388db",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_46e22ed2cd4ec3a5b176",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_3pm",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_cc6a93a660d19bf6a599",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "hillshade_noon"
+      ],
+      "kind": "mcv",
+      "name": "ess_a0cf45addd034a69d354",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "horizontal_distance_to_fire_points"
+      ],
+      "kind": "mcv",
+      "name": "ess_a440ebf39959372a835c",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_1af5acc68302e5567d66",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_56244a6344e0555cae17",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_f47726c1f416caee7acd",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_9am",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_c3db31a88ae5ea26c546",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_noon",
+        "horizontal_distance_to_fire_points"
+      ],
+      "kind": "mcv",
+      "name": "ess_d350f3aa9c4e13fa812a",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_noon",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_eb128f84c97112930b8c",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_noon",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_d6f11a72bb9eb29468ec",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_noon",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_4f48fce91a47d636b47c",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "hillshade_noon",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_c89674c9bc610c6ffea4",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_fire_points",
+        "horizontal_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_3c5bff314dd97bd2fd9c",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_fire_points",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_b677d634c198bc063b50",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_fire_points",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_5365f513a36e2daa3d4f",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_fire_points",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_3a54cc99f9ea16f1d470",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_hydrology",
+        "horizontal_distance_to_roadways"
+      ],
+      "kind": "mcv",
+      "name": "ess_8662ca99218045808d63",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_hydrology",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_35175988be464216e737",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_hydrology",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_60e39c585900fdc61326",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_roadways",
+        "slope"
+      ],
+      "kind": "mcv",
+      "name": "ess_6dc27e0a842e4da79542",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "horizontal_distance_to_roadways",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_7bff784c9474de8fd2a4",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    },
+    {
+      "columns": [
+        "slope",
+        "vertical_distance_to_hydrology"
+      ],
+      "kind": "mcv",
+      "name": "ess_85f6e31b2d7e9465d945",
+      "schema": "public",
+      "table": "forest10",
+      "target": 100
+    }
+  ],
+  "dmv11": [
+    {
+      "columns": [
+        "body_type",
+        "color"
+      ],
+      "kind": "mcv",
+      "name": "ess_3cc6a4032c903c7a0073",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "county"
+      ],
+      "kind": "mcv",
+      "name": "ess_022547b52398bca62f93",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "fuel_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_e2a51f71d232ed551d47",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_4f31510537f7d3c489dd",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "reg_valid_date"
+      ],
+      "kind": "mcv",
+      "name": "ess_7f3eac34f51560a6d2a0",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_c9c89d0284863135829a",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_65084a99c4b0b429eac7",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_8202897d85a8de73d0a7",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_dd4e47421111de136ad8",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "body_type",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_8810d0591514ac787900",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "county"
+      ],
+      "kind": "mcv",
+      "name": "ess_f216a93402817d7388de",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "fuel_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_e74b98b1684adfa78cf5",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_0356c1043917009c30fd",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "reg_valid_date"
+      ],
+      "kind": "mcv",
+      "name": "ess_06dc1d0a2397ca5e66c3",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_091952437b8b676e954c",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_aef7a36b8596d726c7c3",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_687a7a9b6d8c5d01e803",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_55d96c72dc3b3770ecea",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "color",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_730984976a987ba45d66",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "fuel_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_af1fed405a0d25f8d55b",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_b1fd8731515c873e862e",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "reg_valid_date"
+      ],
+      "kind": "mcv",
+      "name": "ess_662f296d60050d35c47d",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_8f6ed2c9e03c6302f414",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_e687488a7919692cb2e0",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_59f4f6044c8a1e476ade",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_77cc3806e568cce9f411",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "county",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_6e257f3bd2f9863096d3",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "name": "ess_c3e0f8be8c41b689fda6",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "reg_valid_date"
+      ],
+      "kind": "mcv",
+      "name": "ess_3d848e491e0dae0a238d",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_1431782a9e3ad1c90121",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_d9ecd3b5339f62b27cb3",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_697282f2e2ff7205c919",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_fba1b7f8bfdba8e2a91a",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "fuel_type",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_bd0ff7e247f673475bb4",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "reg_valid_date"
+      ],
+      "kind": "mcv",
+      "name": "ess_89976a2987ff2ed8da26",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_bef70d835cff8dcf8724",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_a9f3fca42511c425fee8",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_45ca814442f03fa6c1ac",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_bec08bfad56073ef1f6f",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "record_type",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_db797c666a23fd6138fe",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "reg_valid_date",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "name": "ess_07e0fd44a3d1de9817cd",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "reg_valid_date",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_3a33dd03a621f010aadd",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "reg_valid_date",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_c57063a48c33393cfb37",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "reg_valid_date",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_9cfcf9d0aeb03c8959ce",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "reg_valid_date",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_4367d2af03c9aecda894",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "registration_class",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_fdf6c249b54d543f4dd7",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "registration_class",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_2706215e76537ae46cc1",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "registration_class",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_84bdfe246166164088fc",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "registration_class",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_e6a62f2f0249debeede6",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "revocation_indicator",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_238459696011df453b5d",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "revocation_indicator",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_78ba9bcbefc25a111569",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "revocation_indicator",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_dc7121061802d4b4aabb",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "scofflaw_indicator",
+        "state"
+      ],
+      "kind": "mcv",
+      "name": "ess_79d89b6811f846142c67",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "scofflaw_indicator",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_1738037b76aa2272bf38",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    },
+    {
+      "columns": [
+        "state",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "name": "ess_51ffea8747d2245cec0a",
+      "schema": "public",
+      "table": "dmv11",
+      "target": 100
+    }
+  ],
+  "power7": [
+    {
+      "columns": [
+        "global_active_power",
+        "global_intensity"
+      ],
+      "kind": "mcv",
+      "name": "ess_b1703786fd2f7342d2af",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_active_power",
+        "global_reactive_power"
+      ],
+      "kind": "mcv",
+      "name": "ess_41bb4306eb352290b73b",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_active_power",
+        "sub_metering_1"
+      ],
+      "kind": "mcv",
+      "name": "ess_4c53a78c7c3f5bb0e924",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_active_power",
+        "sub_metering_2"
+      ],
+      "kind": "mcv",
+      "name": "ess_00792fb4fbc4a66d7e5f",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_active_power",
+        "sub_metering_3"
+      ],
+      "kind": "mcv",
+      "name": "ess_de28cc2965db21057240",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_active_power",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_66c384bf17a4d8fae9a1",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_intensity",
+        "global_reactive_power"
+      ],
+      "kind": "mcv",
+      "name": "ess_7bd6e5776daf2b3c63f8",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_intensity",
+        "sub_metering_1"
+      ],
+      "kind": "mcv",
+      "name": "ess_e171cdd42e97d57cbb02",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_intensity",
+        "sub_metering_2"
+      ],
+      "kind": "mcv",
+      "name": "ess_32493ebc5d122fb4a536",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_intensity",
+        "sub_metering_3"
+      ],
+      "kind": "mcv",
+      "name": "ess_3fe4a3a16b4be71cc8cf",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_intensity",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_082e11ed8e8a071b401d",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_reactive_power",
+        "sub_metering_1"
+      ],
+      "kind": "mcv",
+      "name": "ess_873f555ea4012cc3964c",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_reactive_power",
+        "sub_metering_2"
+      ],
+      "kind": "mcv",
+      "name": "ess_3dd9c09173e2fc0f570f",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_reactive_power",
+        "sub_metering_3"
+      ],
+      "kind": "mcv",
+      "name": "ess_f05fe31c084d22314d30",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "global_reactive_power",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_7f1df9641a36e9c41d9c",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_1",
+        "sub_metering_2"
+      ],
+      "kind": "mcv",
+      "name": "ess_8c5fc85d946d190ae4d5",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_1",
+        "sub_metering_3"
+      ],
+      "kind": "mcv",
+      "name": "ess_ad5030d73eca0076f58f",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_1",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_c1e066b5412eeafbb7f0",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_2",
+        "sub_metering_3"
+      ],
+      "kind": "mcv",
+      "name": "ess_6f35e483ff83ad688a1e",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_2",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_6f401417e1174e14e6ce",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    },
+    {
+      "columns": [
+        "sub_metering_3",
+        "voltage"
+      ],
+      "kind": "mcv",
+      "name": "ess_ed073aac9775516b14db",
+      "schema": "public",
+      "table": "power7",
+      "target": 100
+    }
+  ],
+  "geography": [
+    {
+      "candidate_id": "public.geography:mcv100:county,state",
+      "columns": [
+        "county",
+        "state"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_bbfd2406c70d6e2b7595",
+      "statistics_target": 100,
+      "table": "geography",
+      "name": "ess671_bbfd2406c70d6e2b7595"
+    }
+  ],
+  "registration": [
+    {
+      "candidate_id": "public.registration:mcv100:body_type,color",
+      "columns": [
+        "body_type",
+        "color"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_729447caddc72c420f4f",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_729447caddc72c420f4f"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:body_type,fuel_type",
+      "columns": [
+        "body_type",
+        "fuel_type"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_39e0ceed607d4562b545",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_39e0ceed607d4562b545"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:body_type,record_type",
+      "columns": [
+        "body_type",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_fbc60518d87eabaefb9b",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_fbc60518d87eabaefb9b"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:body_type,registration_class",
+      "columns": [
+        "body_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_29bdcb75afca1b870074",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_29bdcb75afca1b870074"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:color,fuel_type",
+      "columns": [
+        "color",
+        "fuel_type"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_fdf1bb9b37e6d6753919",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_fdf1bb9b37e6d6753919"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:color,record_type",
+      "columns": [
+        "color",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_404b4cd1b53ff6a301fc",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_404b4cd1b53ff6a301fc"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:color,registration_class",
+      "columns": [
+        "color",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_1122c8ec389ece16eed6",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_1122c8ec389ece16eed6"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:fuel_type,record_type",
+      "columns": [
+        "fuel_type",
+        "record_type"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_c2080afa8d782c71911c",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_c2080afa8d782c71911c"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:fuel_type,registration_class",
+      "columns": [
+        "fuel_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_2b1cf4d9283ade99b932",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_2b1cf4d9283ade99b932"
+    },
+    {
+      "candidate_id": "public.registration:mcv100:record_type,registration_class",
+      "columns": [
+        "record_type",
+        "registration_class"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_26f1ff3bfd00c07ba240",
+      "statistics_target": 100,
+      "table": "registration",
+      "name": "ess671_26f1ff3bfd00c07ba240"
+    }
+  ],
+  "registration_status": [
+    {
+      "candidate_id": "public.registration_status:mcv100:reg_valid_date,revocation_indicator",
+      "columns": [
+        "reg_valid_date",
+        "revocation_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_1f1b1a85bfa3f2083827",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_1f1b1a85bfa3f2083827"
+    },
+    {
+      "candidate_id": "public.registration_status:mcv100:reg_valid_date,scofflaw_indicator",
+      "columns": [
+        "reg_valid_date",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_98397b7af15c848543a5",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_98397b7af15c848543a5"
+    },
+    {
+      "candidate_id": "public.registration_status:mcv100:reg_valid_date,suspension_indicator",
+      "columns": [
+        "reg_valid_date",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_03d6e76ed779bf3c67f4",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_03d6e76ed779bf3c67f4"
+    },
+    {
+      "candidate_id": "public.registration_status:mcv100:revocation_indicator,scofflaw_indicator",
+      "columns": [
+        "revocation_indicator",
+        "scofflaw_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_ea3af90e83a74d2ac9d2",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_ea3af90e83a74d2ac9d2"
+    },
+    {
+      "candidate_id": "public.registration_status:mcv100:revocation_indicator,suspension_indicator",
+      "columns": [
+        "revocation_indicator",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_be82bae63b04205a182c",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_be82bae63b04205a182c"
+    },
+    {
+      "candidate_id": "public.registration_status:mcv100:scofflaw_indicator,suspension_indicator",
+      "columns": [
+        "scofflaw_indicator",
+        "suspension_indicator"
+      ],
+      "kind": "mcv",
+      "schema": "public",
+      "statistic_name": "ess671_594e6a129022c1ef3224",
+      "statistics_target": 100,
+      "table": "registration_status",
+      "name": "ess671_594e6a129022c1ef3224"
+    }
+  ]
+}
