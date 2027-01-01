@@ -88,7 +88,9 @@ if test "$through" = evaluate; then exit; fi
 # Serial timing: no overlap with database acquisition or physical evaluation.
 py benchmark-ab benchmark/run.py --s2 "$run/train" --primary "$run/selection/frozen" --out "$run/benchmark/ab"
 py benchmark-ab-check benchmark/verify_ab.py --s2 "$run/train" --primary "$run/selection/frozen" --runtime "$run/benchmark/ab" --out "$run/benchmark/ab-verification.json"
-py benchmark-forced benchmark/run_c.py --s2 "$run/train" --primary "$run/selection/frozen" --out "$run/benchmark/c" --resume
+resume=()
+if test -f "$run/benchmark/c/environment.json"; then resume=(--resume); fi
+py benchmark-forced benchmark/run_c.py --s2 "$run/train" --primary "$run/selection/frozen" --out "$run/benchmark/c" "${resume[@]}"
 step collection-summary "$python" -c 'import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);(p/"summary.json").write_text(json.dumps({"datasets":{n:{"acquisition":json.loads((p/n/"summary.json").read_text())} for n in ("census13","forest10","dmv11","power7")}}))' "$run/train"
 py benchmark-summary benchmark/summarize.py --runtime "$run/benchmark" --out "$run/rq3" --s2summary "$run/train/summary.json"
 py benchmark-check benchmark/verify_summary.py --report "$run/rq3" --out "$run/rq3/verification.json"
