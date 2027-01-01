@@ -4,7 +4,10 @@ set -euo pipefail
 run=$(realpath -m "${1:?usage: full.sh EMPTY_RUN ARCHIVE UPSTREAM_PG PYTHON PORT [through-stage]}")
 archive=$(realpath "${2:?archive}")
 upstream=$(realpath "${3:?upstream PostgreSQL clone}")
-python=$(realpath "${4:?Python executable}")
+python_arg=${4:?Python executable}
+# Preserve a virtual environment's executable symlink: resolving it would
+# select the system interpreter and lose that environment's dependencies.
+python=$(cd -- "$(dirname -- "$python_arg")" && pwd)/$(basename -- "$python_arg")
 port=${5:?dedicated socket port}
 through=${6:-join}
 here=$(cd -- "$(dirname -- "$0")" && pwd)
