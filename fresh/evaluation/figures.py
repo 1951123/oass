@@ -10,7 +10,7 @@ METHODS=['cords','statadvisor','joint_greedy','nominal','local_min','global_min'
 NAMES=['CORDS','StatAdvisor','Joint-Greedy','Nominal','Local-Min','Global-Min','Global-Max','Local-Max']
 DS=['census13','forest10','dmv11','power7']
 TITLES={'census13':'Census13','forest10':'Forest10','dmv11':'DMV11','power7':'Power7'}
-COLORS=['the source study','#b07b27','#56a0b0','the source studyac','#b58abb','#b52b34','the source studye','#6d8544']
+COLORS=['#777777','#b07b27','#56a0b0','#4067ac','#b58abb','#b52b34','#31794e','#6d8544']
 
 def make(evidence,out):
  s=json.loads((evidence/'summary.json').read_text());out.mkdir(parents=True,exist_ok=True)

@@ -84,6 +84,7 @@ done
 failed=0; for pid in "${pids[@]}"; do wait "$pid" || failed=1; done; test "$failed" = 0
 py rq1-rq2-summary evaluation/summarize.py --matrix "$run/matrix.json" --physical "$run/physical" --coefficients "$run/test" --risks "$run/risks" --out "$run/rq1-rq2"
 py rq1-rq2-check evaluation/verify.py --evidence "$run/rq1-rq2" --out "$run/rq1-rq2/verification.json"
+py rq1-rq2-figures evaluation/figures.py --evidence "$run/rq1-rq2" --out "$run/rq1-rq2/figures"
 if test "$through" = evaluate; then exit; fi
 # Serial timing: no overlap with database acquisition or physical evaluation.
 py benchmark-ab benchmark/run.py --s2 "$run/train" --primary "$run/selection/frozen" --out "$run/benchmark/ab"
@@ -115,4 +116,5 @@ py join-archive join/archive.py --runtime "$run/join" --stage complete
 py join-analysis join/analyze.py
 py join-concentration join/concentration.py
 py join-verification join/verify.py
+py join-case join/figure_case.py
 printf '%s Full pipeline finished; inspect coverage and missingness before claiming acceptance.\n' "$(date -u +%FT%TZ)" | tee -a "$run/progress.log"
