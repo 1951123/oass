@@ -83,8 +83,11 @@ RQ4 defaults and verification.
 ## Fresh measurements
 
 The `fresh/` code and licensed `samples/` maps provide the separate database
-path. Smoke and Full acceptance are in progress; they are not implied by a
-successful Quick run. See [fresh-run commands](FRESH.md) and [rights and inputs](NOTICES.md).
+path. Real synthetic Smoke passed. A fresh independent run completed preparation,
+Train selection, RQ1–RQ2 physical evaluation and RQ3; it is paused before the
+three-table Join stage. **Full acceptance is not yet complete.** These levels are
+not implied by Quick. See [fresh-run commands and actual coverage](FRESH.md) and
+[rights and inputs](NOTICES.md).
 
 ## Limits
 

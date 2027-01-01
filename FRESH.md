@@ -1,6 +1,7 @@
 # Fresh Smoke and Full measurements
 
-**Acceptance is in progress.** Quick's archived results do not certify this path.
+**Acceptance is paused after RQ3; the fresh Join stage has not started.**
+Quick's archived results do not certify this path.
 Use a fresh Linux x86-64 checkout, Python 3.12.3 and an empty run directory.
 Required existing tools: Git, GCC, make, patch, bison, flex, Perl, pkg-config,
 Python development tools and ordinary TeX/plot tools only for optional rendering.
@@ -65,3 +66,36 @@ retain additional host headroom. Exact budget/stop rules are in the runner.
 Do not delete raw evidence before archiving indispensable observations.
 Fresh results are acceptance measurements, not replacements for Quick's paper
 archive. Report failures, censoring and incomplete pairs without inferred values.
+
+
+## Executed acceptance coverage
+
+The independently cloned public implementation was tested with the upstream
+archive and a new PostgreSQL build/database, without reading private scientific
+inputs or Quick numerical files. Existing Python dependencies were read-only.
+Synthetic Smoke passed; it is not official workload coverage.
+
+The fresh run completed all 400,000 Train occurrences and 6,728,725 baseline /
+singleton EXPLAIN observations. All 256 budget selections and 64 diagnostic
+arms were frozen before Test. It then completed 50,050,000 physical Test
+observations, with zero Replay residuals; independent scalar metric recomputation
+passed. These are new observations, not reused Quick results.
+
+RQ3 completed 84 delivery records and 72 algorithm-comparison searches with the
+corrected per-objective rotation. All candidate scores and order witnesses
+agreed across algorithms/repetitions; independent occurrence replay differed by
+at most 1.46e-11 under the predeclared 1e-9 tolerance. The bounded-depth stage
+attempted 852 rounds: 825 complete and 27 timed out, leaving 12 unattempted
+suffixes. All 149 distinct cross-score sets completed. At B12, the group-bound
+minimum completed 12/12 repetitions; the maximum completed 9/12, with all three
+Power7 maximum repetitions timing out. Unpruned shared searches completed 0/12
+at B12 for each direction. Timeouts were not retried.
+
+A/B took 1,837.51 seconds including loading and out-of-search checks; the bounded
+stage took 7,239.78 seconds with process peak RSS 440.67 MiB. Those measurements
+are hardware-dependent and do not replace the paper's archived timings.
+The run occupied approximately 9.1 GiB before any Join work. The dedicated server
+was stopped at the researcher's requested RQ3 boundary. No new Join preparation,
+census, sampling or timing was performed; the three-table Full path therefore
+remains unaccepted. Resume with the same run and `join` only when that work is
+authorized. Existing completion markers retain the completed stages and clocks.
