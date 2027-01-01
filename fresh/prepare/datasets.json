@@ -1,0 +1,250 @@
+{
+  "archive_sha256": "5cd33cba7f3d7182ef497e60e7346fb2a7546941590a90a4444913a944958f79",
+  "datasets": {
+    "census13": {
+      "csv_member": "data/census13/original.csv",
+      "csv_sha256": "f751fc7ecd5bd5e62acd9868a0bbe36413528b6eb2de9c2fc8fcf71d9ef2c13a",
+      "source_columns": [
+        "age",
+        "workclass",
+        "education",
+        "education_num",
+        "marital_status",
+        "occupation",
+        "relationship",
+        "race",
+        "sex",
+        "capital_gain",
+        "capital_loss",
+        "hours_per_week",
+        "native_country"
+      ],
+      "columns": [
+        [
+          "age",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "workclass",
+          "VARCHAR(64)"
+        ],
+        [
+          "education",
+          "VARCHAR(64)"
+        ],
+        [
+          "education_num",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "marital_status",
+          "VARCHAR(64)"
+        ],
+        [
+          "occupation",
+          "VARCHAR(64)"
+        ],
+        [
+          "relationship",
+          "VARCHAR(64)"
+        ],
+        [
+          "race",
+          "VARCHAR(64)"
+        ],
+        [
+          "sex",
+          "VARCHAR(64)"
+        ],
+        [
+          "capital_gain",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "capital_loss",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "hours_per_week",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "native_country",
+          "VARCHAR(64)"
+        ]
+      ],
+      "expected_rows": 48842,
+      "nullable": false
+    },
+    "dmv11": {
+      "csv_member": "data/dmv11/original.csv",
+      "csv_sha256": "ae310972b7ac08629d135a1da7c580e3fe603bfc2e665e1969005bd481d4605a",
+      "source_columns": [
+        "Record_Type",
+        "Registration_Class",
+        "State",
+        "County",
+        "Body_Type",
+        "Fuel_Type",
+        "Reg_Valid_Date",
+        "Color",
+        "Scofflaw_Indicator",
+        "Suspension_Indicator",
+        "Revocation_Indicator"
+      ],
+      "columns": [
+        [
+          "record_type",
+          "VARCHAR(64)"
+        ],
+        [
+          "registration_class",
+          "VARCHAR(64)"
+        ],
+        [
+          "state",
+          "VARCHAR(64)"
+        ],
+        [
+          "county",
+          "VARCHAR(64)"
+        ],
+        [
+          "body_type",
+          "VARCHAR(64)"
+        ],
+        [
+          "fuel_type",
+          "VARCHAR(64)"
+        ],
+        [
+          "reg_valid_date",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "color",
+          "VARCHAR(64)"
+        ],
+        [
+          "scofflaw_indicator",
+          "VARCHAR(64)"
+        ],
+        [
+          "suspension_indicator",
+          "VARCHAR(64)"
+        ],
+        [
+          "revocation_indicator",
+          "VARCHAR(64)"
+        ]
+      ],
+      "expected_rows": 11591877,
+      "nullable": true
+    },
+    "power7": {
+      "csv_member": "data/power7/original.csv",
+      "csv_sha256": "a58a43b0e9f26e92744c2130053dd343fb6b3bb9f73b05fd39f6a44d355ddba9",
+      "source_columns": [
+        "Global_active_power",
+        "Global_reactive_power",
+        "Voltage",
+        "Global_intensity",
+        "Sub_metering_1",
+        "Sub_metering_2",
+        "Sub_metering_3"
+      ],
+      "columns": [
+        [
+          "global_active_power",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "global_reactive_power",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "voltage",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "global_intensity",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "sub_metering_1",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "sub_metering_2",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "sub_metering_3",
+          "DOUBLE PRECISION"
+        ]
+      ],
+      "expected_rows": 2075259,
+      "nullable": true
+    },
+    "forest10": {
+      "csv_member": "data/forest10/original.csv",
+      "csv_sha256": "3484f3037f890f6bae46ae51fb387ee883351119667139c5894654276789a73c",
+      "source_columns": [
+        "Elevation",
+        "Aspect",
+        "Slope",
+        "Horizontal_Distance_To_Hydrology",
+        "Vertical_Distance_To_Hydrology",
+        "Horizontal_Distance_To_Roadways",
+        "Hillshade_9am",
+        "Hillshade_Noon",
+        "Hillshade_3pm",
+        "Horizontal_Distance_To_Fire_Points"
+      ],
+      "columns": [
+        [
+          "elevation",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "aspect",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "slope",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "horizontal_distance_to_hydrology",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "vertical_distance_to_hydrology",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "horizontal_distance_to_roadways",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "hillshade_9am",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "hillshade_noon",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "hillshade_3pm",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "horizontal_distance_to_fire_points",
+          "DOUBLE PRECISION"
+        ]
+      ],
+      "expected_rows": 581012,
+      "nullable": true
+    }
+  }
+}

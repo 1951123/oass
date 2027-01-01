@@ -29,8 +29,8 @@ to the requested `--out` directory.
 
 | Paper question | Numerical inputs | Outputs |
 |---|---|---|
-| RQ1: selection and deployed accuracy | 1,940,000 physical estimates and 328 logical arms | `accuracy.csv`, `rq1-budget-curves.pdf` |
-| RQ2: shared-order uncertainty | occurrence coefficients and 47 selected sets | `risk.csv`, `rq2-b8-order-spread.pdf`, `rq2-decomposition.pdf` |
+| RQ1: selection and deployed accuracy | 1,930,000 physical estimates and 328 logical arms | `accuracy.csv`, `rq1-budget-curves.pdf` |
+| RQ2: shared-order uncertainty | matching loss tables and 47 selected sets | `risk.csv`, `rq2-b8-order-spread.pdf`, `rq2-decomposition.pdf` |
 | RQ3: selection cost | saved candidate scores and per-repeat search timings | `timing.csv`, Time and Bound table blocks |
 | RQ4: downstream Join execution | 130,000 natural-plan cells and 19,968 timing values | `join.csv`, `join-contrasts.csv`, `join-summary.json`, `join-priority-case.pdf` |
 
@@ -42,21 +42,21 @@ predicate-free case nodes, not a redistributed finished figure.
 
 - **RQ1–RQ3:** replay frozen Train choices; recompute physical MALE/Q-error,
   exact shared-order distributions and timing summaries. The 256 budgeted arms
-  have 2,560,000 logical cells, distinct from 1,940,000 unique physical cells.
-- **Replay (Table 3):** 4,931 main orders and 40 additional Test-extremum-only
+  have 2,560,000 logical cells, distinct from 1,930,000 unique physical cells.
+- **Replay (Table 3):** 4,836 main orders and 38 additional Test-extremum-only
   orders. Orders with a main role count there even if also extremal. Total
-  recorded agreement: 49,710,000 cells. Only 4,876 preselected orders enter the
+  recorded agreement: 48,740,000 cells. Only 4,780 preselected orders enter the
   sampled priority-sensitivity population.
 - **Join (Table 10):** medians of three executions, weighted by 801/128 and
   9,199/384. Global-Min Canonical → Train-Min reduces estimated workload time
-  by 4.46% (difference −336 s, paired 95% CI [−558, −115] s).
-  Nominal Canonical → Global-Min Train-Min gives 1.94%, with a CI crossing zero.
+  by 4.55% (difference −348 s, paired 95% CI [−574, −121] s).
+  Nominal Canonical → Global-Min Train-Min gives 2.06%, with a CI crossing zero.
 - **Concentration:** the top 1/10/100 sampled C−D contributions account for
-  28.30%/91.54%/111.59% of net savings. Negative contributions allow >100%.
+  28.31%/89.92%/109.41% of net savings. Negative contributions allow >100%.
   Omitting the top 1/10 and reweighting to original stratum sizes gives
-  3.27%/0.43%; this is descriptive sample sensitivity.
-- **Figure 5:** query `001510`, Canonical 8.971 s versus Train-Min 0.735 s,
-  12.21× using unrounded medians. It is not the largest contributor `004516`.
+  3.33%/0.51%; this is descriptive sample sensitivity.
+- **Figure 5:** query `001510`, Canonical 9.017 s versus Train-Min 0.730 s,
+  12.35× using unrounded medians. It is not the largest contributor `004516`.
 
 ## Paper crosswalk
 
@@ -80,10 +80,20 @@ for the measurement scope. Earlier indexed/Bitmap/TCPC and predicate-subset
 studies remain [historical material](historical/README.md), outside current-paper
 RQ4 defaults and verification.
 
+## Fresh measurements
+
+The `fresh/` code and licensed `samples/` maps provide the separate database
+path. Real synthetic Smoke passed. A fresh independent run completed preparation,
+Train selection, RQ1–RQ2 physical evaluation and RQ3. This is the final scope
+of independent database validation. RQ4 uses the paper's archived three-table
+measurements, recomputed by Quick. **The full end-to-end workflow including a
+fresh formal Join run has not been validated.** These levels are not implied by Quick. See [fresh-run commands and actual coverage](FRESH.md) and
+[rights and inputs](NOTICES.md).
+
 ## Limits
 
-The package recomputes from saved observations; it does not rebuild PostgreSQL,
-rerun selection, recover SQL predicates or recollect query execution times.
+The default Quick command recomputes saved observations; it does not start
+PostgreSQL, rerun selection or recollect execution times.
 Original rows, SQL literals, full plans, MCV values and machine paths are excluded.
 Plan hashes and recorded certifications preserve identity links; redacted nodes
 alone cannot independently re-certify predicate equivalence. MCV payload hashes

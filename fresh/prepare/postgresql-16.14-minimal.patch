@@ -1,0 +1,1156 @@
+--- /dev/null
++++ b/src/backend/commands/analyze_sample_logical.c
+@@ -0,0 +1,340 @@
++/*-------------------------------------------------------------------------
++ *
++ * analyze_sample_logical.c
++ *	Portable, ordered logical sample export/import for ANALYZE.
++ *
++ * The format deliberately stores values through PostgreSQL type I/O rather
++ * than heap tuple bytes.  It is therefore independent of relation OIDs,
++ * filenodes, pages and tuple TIDs, while remaining tied to the server/type
++ * semantics recorded in the descriptor and PostgreSQL version.
++ *
++ *-------------------------------------------------------------------------
++ */
++#include "postgres.h"
++
++#include <math.h>
++#include <stdio.h>
++#include <string.h>
++
++#include "access/heapam.h"
++#include "access/htup_details.h"
++#include "access/tableam.h"
++#include "catalog/namespace.h"
++#include "commands/analyze_sample_logical.h"
++#include "fmgr.h"
++#include "miscadmin.h"
++#include "port/pg_crc32c.h"
++#include "storage/fd.h"
++#include "utils/builtins.h"
++#include "utils/elog.h"
++#include "utils/lsyscache.h"
++#include "utils/memutils.h"
++#include "utils/rel.h"
++
++#define ESS_LOGICAL_MAGIC "ESSLOG01"
++#define ESS_LOGICAL_MAGIC_LEN 8
++#define ESS_LOGICAL_FORMAT_VERSION 1
++
++char *ess_analyze_sample_logical_export = "";
++char *ess_analyze_sample_logical_import = "";
++char *ess_analyze_sample_logical_context = "";
++
++static void write_bytes(FILE *, const void *, size_t, pg_crc32c *, const char *);
++static void read_bytes(FILE *, void *, size_t, pg_crc32c *, const char *);
++static void write_u32(FILE *, uint32, pg_crc32c *, const char *);
++static uint32 read_u32(FILE *, pg_crc32c *, const char *);
++static void write_string(FILE *, const char *, pg_crc32c *, const char *);
++static char *read_string(FILE *, pg_crc32c *, const char *);
++static void file_error(const char *, const char *);
++static void data_error(const char *);
++static char *relation_identity(Relation);
++static void check_relation_descriptor(Relation, uint32, FILE *, pg_crc32c *, const char *);
++
++static void
++file_error(const char *path, const char *op)
++{
++	ereport(ERROR, (errcode_for_file_access(),
++					 errmsg("could not %s logical ANALYZE sample file \"%s\": %m", op, path)));
++}
++
++static void
++data_error(const char *detail)
++{
++	ereport(ERROR, (errcode(ERRCODE_DATA_CORRUPTED),
++					 errmsg("invalid logical ANALYZE sample file: %s", detail)));
++}
++
++static void
++write_bytes(FILE *f, const void *p, size_t n, pg_crc32c *crc, const char *path)
++{
++	if (n && fwrite(p, 1, n, f) != n)
++		file_error(path, "write");
++	if (n)
++		COMP_CRC32C(*crc, p, n);
++}
++
++static void
++read_bytes(FILE *f, void *p, size_t n, pg_crc32c *crc, const char *path)
++{
++	if (n && fread(p, 1, n, f) != n)
++	{
++		if (ferror(f))
++			file_error(path, "read");
++		data_error("truncated file");
++	}
++	if (n)
++		COMP_CRC32C(*crc, p, n);
++}
++
++static void
++write_u32(FILE *f, uint32 v, pg_crc32c *crc, const char *path)
++{
++	write_bytes(f, &v, sizeof(v), crc, path);
++}
++
++static uint32
++read_u32(FILE *f, pg_crc32c *crc, const char *path)
++{
++	uint32 v;
++	read_bytes(f, &v, sizeof(v), crc, path);
++	return v;
++}
++
++static void
++write_string(FILE *f, const char *s, pg_crc32c *crc, const char *path)
++{
++	size_t n = strlen(s);
++	if (n > UINT32_MAX)
++		ereport(ERROR, (errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
++						 errmsg("logical ANALYZE sample string is too long")));
++	write_u32(f, (uint32) n, crc, path);
++	write_bytes(f, s, n, crc, path);
++}
++
++static char *
++read_string(FILE *f, pg_crc32c *crc, const char *path)
++{
++	uint32 n = read_u32(f, crc, path);
++	char *s;
++	if (n > MaxAllocSize - 1)
++		ereport(ERROR, (errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED),
++						 errmsg("logical ANALYZE sample string is too large")));
++	s = palloc((Size) n + 1);
++	read_bytes(f, s, n, crc, path);
++	s[n] = '\0';
++	return s;
++}
++
++static char *
++relation_identity(Relation rel)
++{
++	const char *nsp = get_namespace_name(RelationGetNamespace(rel));
++	return psprintf("%s.%s", nsp, RelationGetRelationName(rel));
++}
++
++static void
++check_relation_descriptor(Relation rel, uint32 natts, FILE *f,
++						  pg_crc32c *crc, const char *path)
++{
++	uint32 i;
++	if (natts > INT_MAX || rel->rd_att->natts != (int) natts)
++		ereport(ERROR, (errcode(ERRCODE_DATATYPE_MISMATCH),
++						 errmsg("logical ANALYZE sample column count does not match relation")));
++	for (i = 0; i < natts; i++)
++	{
++		Form_pg_attribute a = TupleDescAttr(rel->rd_att, i);
++		Oid typid = read_u32(f, crc, path);
++		int32 typmod;
++		Oid coll;
++		uint8 dropped;
++		char *name;
++		read_bytes(f, &typmod, sizeof(typmod), crc, path);
++		coll = read_u32(f, crc, path);
++		read_bytes(f, &dropped, sizeof(dropped), crc, path);
++		name = read_string(f, crc, path);
++		if (a->atttypid != typid || a->atttypmod != typmod ||
++			a->attcollation != coll || a->attisdropped != (dropped != 0) ||
++			strcmp(NameStr(a->attname), name) != 0)
++			ereport(ERROR, (errcode(ERRCODE_DATATYPE_MISMATCH),
++						 errmsg("logical ANALYZE sample column %u does not match relation", i + 1)));
++		pfree(name);
++	}
++}
++
++bool
++ess_analyze_sample_logical_export_enabled(void)
++{
++	return ess_analyze_sample_logical_export && ess_analyze_sample_logical_export[0];
++}
++
++bool
++ess_analyze_sample_logical_import_enabled(void)
++{
++	return ess_analyze_sample_logical_import && ess_analyze_sample_logical_import[0];
++}
++
++void
++ess_analyze_sample_logical_check_relation(Relation rel)
++{
++	bool enabled = ess_analyze_sample_logical_export_enabled() ||
++		ess_analyze_sample_logical_import_enabled();
++	if (!enabled)
++		return;
++	if (ess_analyze_sample_logical_export_enabled() && ess_analyze_sample_logical_import_enabled())
++		ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++						 errmsg("logical ANALYZE sample export and import cannot be enabled together")));
++	if (!ess_analyze_sample_logical_context || !ess_analyze_sample_logical_context[0])
++		ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++						 errmsg("ess.analyze_sample_logical_context must be set for logical samples")));
++	if (rel->rd_rel->relkind != RELKIND_RELATION || rel->rd_rel->relhassubclass ||
++		rel->rd_tableam != GetHeapamTableAmRoutine())
++		ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
++						 errmsg("logical ANALYZE samples support only a single heap table")));
++}
++
++void
++ess_analyze_sample_logical_export_file(Relation rel, const char *path,
++								   HeapTuple *tuples, int tuple_count,
++								   int sample_target, double totalrows)
++{
++	FILE *f;
++	pg_crc32c crc;
++	uint32 i, j, natts = rel->rd_att->natts;
++	char *identity;
++	if (tuple_count <= 0 || sample_target <= 0 || tuple_count > sample_target ||
++		!isfinite(totalrows) || totalrows < tuple_count)
++		ereport(ERROR, (errcode(ERRCODE_DATA_CORRUPTED),
++						 errmsg("invalid logical ANALYZE sample metadata for export")));
++	f = AllocateFile(path, PG_BINARY_W);
++	if (!f) file_error(path, "open");
++	INIT_CRC32C(crc);
++	identity = relation_identity(rel);
++	write_bytes(f, ESS_LOGICAL_MAGIC, ESS_LOGICAL_MAGIC_LEN, &crc, path);
++	write_u32(f, ESS_LOGICAL_FORMAT_VERSION, &crc, path);
++	write_u32(f, PG_VERSION_NUM, &crc, path);
++	write_string(f, PG_VERSION, &crc, path);
++	write_string(f, ess_analyze_sample_logical_context, &crc, path);
++	write_string(f, identity, &crc, path);
++	write_u32(f, natts, &crc, path);
++	write_u32(f, sample_target, &crc, path);
++	write_u32(f, tuple_count, &crc, path);
++	write_bytes(f, &totalrows, sizeof(totalrows), &crc, path);
++	for (i = 0; i < natts; i++)
++	{
++		Form_pg_attribute a = TupleDescAttr(rel->rd_att, i);
++		uint8 dropped = a->attisdropped ? 1 : 0;
++		write_u32(f, a->atttypid, &crc, path);
++		write_bytes(f, &a->atttypmod, sizeof(a->atttypmod), &crc, path);
++		write_u32(f, a->attcollation, &crc, path);
++		write_bytes(f, &dropped, sizeof(dropped), &crc, path);
++		write_string(f, NameStr(a->attname), &crc, path);
++	}
++	for (i = 0; i < (uint32) tuple_count; i++)
++	{
++		HeapTuple tuple = tuples[i];
++		Datum *values = palloc(sizeof(Datum) * natts);
++		bool *nulls = palloc(sizeof(bool) * natts);
++		heap_deform_tuple(tuple, rel->rd_att, values, nulls);
++		for (j = 0; j < natts; j++)
++		{
++			uint8 isnull = nulls[j] ? 1 : 0;
++			write_bytes(f, &isnull, sizeof(isnull), &crc, path);
++			if (!nulls[j])
++			{
++				Oid outfunc;
++				bool isvarlena;
++				char *text;
++				getTypeOutputInfo(TupleDescAttr(rel->rd_att, j)->atttypid, &outfunc, &isvarlena);
++				text = OidOutputFunctionCall(outfunc, values[j]);
++				write_string(f, text, &crc, path);
++				pfree(text);
++			}
++		}
++		pfree(values); pfree(nulls);
++	}
++	FIN_CRC32C(crc);
++	if (fwrite(&crc, sizeof(crc), 1, f) != 1) file_error(path, "write");
++	if (FreeFile(f) != 0) file_error(path, "close");
++	pfree(identity);
++}
++
++LogicalSampleCache *
++ess_analyze_sample_logical_import_file(Relation rel, const char *path, int targrows)
++{
++	FILE *f;
++	pg_crc32c crc, stored;
++	char magic[ESS_LOGICAL_MAGIC_LEN];
++	uint32 version, server_version, natts, i, j;
++	char *server_string, *context, *identity, *current;
++	LogicalSampleCache *cache;
++	int trailing;
++	if (targrows <= 0) ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE), errmsg("invalid ANALYZE sample target")));
++	f = AllocateFile(path, PG_BINARY_R);
++	if (!f) file_error(path, "open");
++	INIT_CRC32C(crc);
++	read_bytes(f, magic, sizeof(magic), &crc, path);
++	if (memcmp(magic, ESS_LOGICAL_MAGIC, sizeof(magic)) != 0) data_error("invalid magic");
++	version = read_u32(f, &crc, path);
++	if (version != ESS_LOGICAL_FORMAT_VERSION) data_error("unsupported format version");
++	server_version = read_u32(f, &crc, path);
++	server_string = read_string(f, &crc, path);
++	if (server_version != PG_VERSION_NUM || strcmp(server_string, PG_VERSION) != 0)
++		ereport(ERROR, (errcode(ERRCODE_FEATURE_NOT_SUPPORTED), errmsg("logical sample PostgreSQL version is incompatible")));
++	pfree(server_string);
++	context = read_string(f, &crc, path);
++	if (strcmp(context, ess_analyze_sample_logical_context) != 0)
++		ereport(ERROR, (errcode(ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE), errmsg("logical sample context does not match")));
++	pfree(context);
++	identity = read_string(f, &crc, path);
++	current = relation_identity(rel);
++	if (strcmp(identity, current) != 0)
++		ereport(ERROR, (errcode(ERRCODE_DATATYPE_MISMATCH), errmsg("logical sample relation identity does not match")));
++	pfree(identity); pfree(current);
++	natts = read_u32(f, &crc, path);
++	cache = palloc0(sizeof(*cache));
++	cache->format_version = version; cache->natts = (int) natts;
++	cache->sample_target = read_u32(f, &crc, path);
++	cache->tuple_count = read_u32(f, &crc, path);
++	read_bytes(f, &cache->totalrows, sizeof(cache->totalrows), &crc, path);
++	if (natts > INT_MAX || cache->sample_target == 0 || cache->tuple_count == 0 ||
++		cache->tuple_count > cache->sample_target || cache->tuple_count > INT_MAX ||
++		cache->sample_target < (uint32) targrows || !isfinite(cache->totalrows) ||
++		cache->totalrows < cache->tuple_count)
++		ereport(ERROR, (errcode(ERRCODE_PROGRAM_LIMIT_EXCEEDED), errmsg("logical sample metadata is insufficient")));
++	check_relation_descriptor(rel, natts, f, &crc, path);
++	cache->tuples = palloc(sizeof(HeapTuple) * cache->tuple_count);
++	for (i = 0; i < cache->tuple_count; i++)
++	{
++		Datum *values = palloc0(sizeof(Datum) * natts);
++		bool *nulls = palloc(sizeof(bool) * natts);
++		HeapTuple tuple;
++		for (j = 0; j < natts; j++)
++		{
++			uint8 isnull;
++			char *text;
++			read_bytes(f, &isnull, sizeof(isnull), &crc, path);
++			nulls[j] = (isnull != 0);
++			if (!nulls[j])
++			{
++				Oid infunc; Oid typioparam;
++				text = read_string(f, &crc, path);
++				getTypeInputInfo(TupleDescAttr(rel->rd_att, j)->atttypid, &infunc, &typioparam);
++				values[j] = OidInputFunctionCall(infunc, text, typioparam, TupleDescAttr(rel->rd_att, j)->atttypmod);
++				pfree(text);
++			}
++		}
++		tuple = heap_form_tuple(rel->rd_att, values, nulls);
++		tuple->t_tableOid = RelationGetRelid(rel);
++		ItemPointerSetInvalid(&tuple->t_self);
++		cache->tuples[i] = tuple;
++		pfree(values); pfree(nulls);
++	}
++	if (fread(&stored, sizeof(stored), 1, f) != 1) data_error("truncated checksum");
++	FIN_CRC32C(crc);
++	if (stored != crc) data_error("checksum mismatch");
++	trailing = fgetc(f);
++	if (trailing != EOF) data_error("unexpected trailing bytes");
++	if (ferror(f)) file_error(path, "read");
++	if (FreeFile(f) != 0) file_error(path, "close");
++	return cache;
++}
+--- /dev/null
++++ b/src/include/commands/analyze_sample_logical.h
+@@ -0,0 +1,45 @@
++/*-------------------------------------------------------------------------
++ *
++ * analyze_sample_logical.h
++ *
++ * Opt-in logical, ordered Datum/NULL capture for ANALYZE.  This format is
++ * independent of relation OIDs, filenodes and tuple TIDs; the physical
++ * ESSANL01 format remains a separate, stricter path.
++ *
++ *-------------------------------------------------------------------------
++ */
++#ifndef ANALYZE_SAMPLE_LOGICAL_H
++#define ANALYZE_SAMPLE_LOGICAL_H
++
++#include "access/htup.h"
++#include "access/relation.h"
++
++typedef struct LogicalSampleCache
++{
++	uint32		format_version;
++	int			natts;
++	uint32		sample_target;
++	uint32		tuple_count;
++	double		totalrows;
++	HeapTuple *tuples;
++} LogicalSampleCache;
++
++extern PGDLLIMPORT char *ess_analyze_sample_logical_export;
++extern PGDLLIMPORT char *ess_analyze_sample_logical_import;
++extern PGDLLIMPORT char *ess_analyze_sample_logical_context;
++
++extern bool ess_analyze_sample_logical_export_enabled(void);
++extern bool ess_analyze_sample_logical_import_enabled(void);
++extern void ess_analyze_sample_logical_check_relation(Relation relation);
++
++extern void ess_analyze_sample_logical_export_file(Relation relation,
++										 const char *path,
++										 HeapTuple *tuples,
++										 int tuple_count,
++										 int sample_target,
++										 double totalrows);
++extern LogicalSampleCache *ess_analyze_sample_logical_import_file(
++										Relation relation, const char *path,
++										int targrows);
++
++#endif						/* ANALYZE_SAMPLE_LOGICAL_H */
+--- a/src/backend/commands/Makefile
++++ b/src/backend/commands/Makefile
+@@ -17,6 +17,7 @@
+ 	alter.o \
+ 	amcmds.o \
+ 	analyze.o \
++	analyze_sample_logical.o \
+ 	async.o \
+ 	cluster.o \
+ 	collationcmds.o \
+--- a/src/backend/commands/meson.build
++++ b/src/backend/commands/meson.build
+@@ -5,6 +5,7 @@
+   'alter.c',
+   'amcmds.c',
+   'analyze.c',
++  'analyze_sample_logical.c',
+   'async.c',
+   'cluster.c',
+   'collationcmds.c',
+--- a/src/backend/commands/analyze.c
++++ b/src/backend/commands/analyze.c
+@@ -34,6 +34,7 @@
+ #include "catalog/pg_inherits.h"
+ #include "catalog/pg_namespace.h"
+ #include "catalog/pg_statistic_ext.h"
++#include "commands/analyze_sample_logical.h"
+ #include "commands/dbcommands.h"
+ #include "commands/progress.h"
+ #include "commands/tablecmds.h"
+@@ -198,6 +199,7 @@
+ 	/*
+ 	 * Check that it's of an analyzable relkind, and set up appropriately.
+ 	 */
++	ess_analyze_sample_logical_check_relation(onerel);
+ 	if (onerel->rd_rel->relkind == RELKIND_RELATION ||
+ 		onerel->rd_rel->relkind == RELKIND_MATVIEW)
+ 	{
+@@ -308,6 +310,7 @@
+ 	double		totalrows,
+ 				totaldeadrows;
+ 	HeapTuple  *rows;
++	LogicalSampleCache *logical_sample_cache = NULL;
+ 	PGRUsage	ru0;
+ 	TimestampTz starttime = 0;
+ 	MemoryContext caller_context;
+@@ -525,18 +528,38 @@
+ 	/*
+ 	 * Acquire the sample rows
+ 	 */
+-	rows = (HeapTuple *) palloc(targrows * sizeof(HeapTuple));
+ 	pgstat_progress_update_param(PROGRESS_ANALYZE_PHASE,
+ 								 inh ? PROGRESS_ANALYZE_PHASE_ACQUIRE_SAMPLE_ROWS_INH :
+ 								 PROGRESS_ANALYZE_PHASE_ACQUIRE_SAMPLE_ROWS);
+-	if (inh)
+-		numrows = acquire_inherited_sample_rows(onerel, elevel,
+-												rows, targrows,
+-												&totalrows, &totaldeadrows);
++	if (ess_analyze_sample_logical_import_enabled())
++	{
++		if (inh)
++			ereport(ERROR,
++					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
++					 errmsg("ESS logical ANALYZE sample replay cannot analyze inherited rows")));
++		logical_sample_cache = ess_analyze_sample_logical_import_file(onerel,
++										 ess_analyze_sample_logical_import, targrows);
++		rows = logical_sample_cache->tuples;
++		numrows = (int) logical_sample_cache->tuple_count;
++		totalrows = logical_sample_cache->totalrows;
++		totaldeadrows = 0.0;
++		ereport(elevel,
++				(errmsg("\"%s\": replayed %d logical rows from ESS ANALYZE sample, "
++						"%.0f estimated total rows",
++						RelationGetRelationName(onerel), numrows, totalrows)));
++	}
+ 	else
+-		numrows = (*acquirefunc) (onerel, elevel,
+-								  rows, targrows,
+-								  &totalrows, &totaldeadrows);
++	{
++		rows = (HeapTuple *) palloc(targrows * sizeof(HeapTuple));
++		if (inh)
++			numrows = acquire_inherited_sample_rows(onerel, elevel,
++													rows, targrows,
++													&totalrows, &totaldeadrows);
++		else
++			numrows = (*acquirefunc) (onerel, elevel,
++									  rows, targrows,
++									  &totalrows, &totaldeadrows);
++	}
+ 
+ 	/*
+ 	 * Compute the statistics.  Temporary results during the calculations for
+@@ -1344,6 +1367,10 @@
+ 					liverows, deadrows,
+ 					numrows, *totalrows)));
+ 
++	if (ess_analyze_sample_logical_export_enabled())
++		ess_analyze_sample_logical_export_file(onerel, ess_analyze_sample_logical_export,
++										 rows, numrows, targrows, *totalrows);
++
+ 	return numrows;
+ }
+ 
+--- a/src/backend/statistics/extended_stats.c
++++ b/src/backend/statistics/extended_stats.c
+@@ -15,6 +15,10 @@
+  *-------------------------------------------------------------------------
+  */
+ #include "postgres.h"
++#include <errno.h>
++#include <limits.h>
++#include "commands/explain.h"
++#include "utils/varlena.h"
+ 
+ #include "access/detoast.h"
+ #include "access/genam.h"
+@@ -60,6 +64,149 @@
+  */
+ #define WIDTH_THRESHOLD  1024
+ 
++bool ess_whatif_stats_enabled = false;
++bool ess_whatif_stats_trace = false;
++char *ess_whatif_stats_subset = "";
++char *ess_whatif_stats_priority = "";
++
++static List *
++ess_whatif_parse_oid_list(const char *value, const char *guc_name)
++{
++	char	   *raw;
++	List	   *tokens = NIL;
++	List	   *oids = NIL;
++	ListCell   *lc;
++
++	if (value == NULL || value[0] == '\0')
++		return NIL;
++
++	raw = pstrdup(value);
++	if (!SplitIdentifierString(raw, ',', &tokens))
++		ereport(ERROR,
++				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++				 errmsg("invalid comma-separated OID list for %s", guc_name)));
++
++	foreach(lc, tokens)
++	{
++		char	   *token = (char *) lfirst(lc);
++		char	   *endptr = NULL;
++		unsigned long parsed;
++		Oid			value_oid;
++
++		errno = 0;
++		parsed = strtoul(token, &endptr, 10);
++		if (errno != 0 || endptr == token || *endptr != '\0' ||
++			parsed == InvalidOid || parsed > UINT_MAX)
++			ereport(ERROR,
++					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++					 errmsg("invalid OID \"%s\" in %s", token, guc_name)));
++
++		value_oid = (Oid) parsed;
++		if (list_member_oid(oids, value_oid))
++			ereport(ERROR,
++					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++					 errmsg("duplicate OID %u in %s", value_oid, guc_name)));
++		oids = lappend_oid(oids, value_oid);
++	}
++
++	list_free(tokens);
++	pfree(raw);
++	return oids;
++}
++
++List *
++statext_whatif_filter_statistics(List *stats)
++{
++	List	   *subset;
++	List	   *priority;
++	List	   *result = NIL;
++	ListCell   *lc;
++
++	if (!ess_whatif_stats_enabled)
++		return stats;
++
++	subset = ess_whatif_parse_oid_list(ess_whatif_stats_subset,
++									  "ess.whatif_stats_subset");
++	priority = ess_whatif_parse_oid_list(ess_whatif_stats_priority,
++										"ess.whatif_stats_priority");
++	if (list_length(subset) != list_length(priority))
++		ereport(ERROR,
++				(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++				 errmsg("ess.whatif_stats_priority must contain exactly the subset members")));
++	foreach(lc, priority)
++		if (!list_member_oid(subset, lfirst_oid(lc)))
++			ereport(ERROR,
++					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++					 errmsg("ess.whatif_stats_priority contains an OID outside the subset")));
++
++	foreach(lc, priority)
++	{
++		Oid			stat_oid = lfirst_oid(lc);
++		ListCell   *sc;
++		HeapTuple	stat_tuple;
++		Datum		kind_datum;
++		ArrayType  *kind_array;
++		char		kind;
++
++		stat_tuple = SearchSysCache1(STATEXTOID, ObjectIdGetDatum(stat_oid));
++		if (!HeapTupleIsValid(stat_tuple))
++			ereport(ERROR,
++					(errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++					 errmsg("unknown extended-statistics OID %u in What-if priority", stat_oid)));
++		kind_datum = SysCacheGetAttrNotNull(STATEXTOID, stat_tuple,
++										 Anum_pg_statistic_ext_stxkind);
++		kind_array = DatumGetArrayTypeP(kind_datum);
++		if (ARR_NDIM(kind_array) != 1 || ARR_HASNULL(kind_array) ||
++			ARR_ELEMTYPE(kind_array) != CHAROID)
++			elog(ERROR, "stxkind is not a 1-D char array");
++		if (ARR_DIMS(kind_array)[0] != 1)
++			ereport(ERROR,
++					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
++					 errmsg("What-if resources must contain exactly one statistics kind")));
++		kind = ((char *) ARR_DATA_PTR(kind_array))[0];
++		if (kind == STATS_EXT_EXPRESSIONS)
++			ereport(ERROR,
++					(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
++					 errmsg("What-if overlay does not support expression statistics")));
++		ReleaseSysCache(stat_tuple);
++
++		foreach(sc, stats)
++		{
++			StatisticExtInfo *info = (StatisticExtInfo *) lfirst(sc);
++
++			if (info->statOid == stat_oid)
++			{
++				if (info->exprs != NIL || bms_num_members(info->keys) < 2)
++					ereport(ERROR,
++							(errcode(ERRCODE_FEATURE_NOT_SUPPORTED),
++							 errmsg("What-if statistics overlay supports ordinary multi-column resources only")));
++				result = lappend(result, info);
++			}
++		}
++	}
++	if (ess_whatif_stats_trace)
++	{
++		StringInfoData message;
++
++		initStringInfo(&message);
++		foreach(lc, result)
++		{
++			StatisticExtInfo *info = (StatisticExtInfo *) lfirst(lc);
++
++			if (message.len > 0)
++				appendStringInfoChar(&message, ',');
++			appendStringInfo(&message, "%u:%c", info->statOid, info->kind);
++		}
++		ereport(DEBUG1,
++				(errmsg("ESS_WHATIF_STATS_APPLIED: ordered_resources=%s", message.data)));
++		pfree(message.data);
++	}
++	list_free(subset);
++	list_free(priority);
++	return result;
++}
++
++
+ /*
+  * Used internally to refer to an individual statistics object, i.e.,
+  * a pg_statistic_ext entry.
+@@ -1803,6 +1950,8 @@
+ 
+ 		/* Ensure choose_best_statistics produced an expected stats type. */
+ 		Assert(stat->kind == STATS_EXT_MCV);
++		if (ExplainEstimatorDiagnosticsEnabled())
++			ExplainRecordMCVSelection(rte->relid, stat->statOid, bms_num_members(stat->keys));
+ 
+ 		/* now filter the clauses to be estimated using the selected MCV */
+ 		stat_clauses = NIL;
+@@ -1859,6 +2008,8 @@
+ 			/* add clause to list and mark it as estimated */
+ 			stat_clauses = lappend(stat_clauses, (Node *) lfirst(l));
+ 			*estimatedclauses = bms_add_member(*estimatedclauses, listidx);
++			if (ExplainEstimatorDiagnosticsEnabled())
++				ExplainRecordMCVClause(rte->relid, stat->statOid, listidx);
+ 
+ 			/*
+ 			 * Reset the pointers, so that choose_best_statistics knows this
+@@ -2004,6 +2155,9 @@
+ 
+ 			/* Factor this into the overall result */
+ 			sel *= stat_sel;
++			if (ExplainEstimatorDiagnosticsEnabled())
++				ExplainRecordMCVEstimate(rte->relid, stat->statOid, list_length(stat_clauses),
++								 simple_sel, mcv_sel, mcv_basesel, mcv_totalsel, stat_sel);
+ 		}
+ 	}
+ 
+--- a/src/include/statistics/statistics.h
++++ b/src/include/statistics/statistics.h
+@@ -127,4 +127,10 @@
+ 												int nclauses);
+ extern HeapTuple statext_expressions_load(Oid stxoid, bool inh, int idx);
+ 
++extern bool ess_whatif_stats_enabled;
++extern bool ess_whatif_stats_trace;
++extern char *ess_whatif_stats_subset;
++extern char *ess_whatif_stats_priority;
++extern List *statext_whatif_filter_statistics(List *stats);
++
+ #endif							/* STATISTICS_H */
+--- a/src/backend/optimizer/util/plancat.c
++++ b/src/backend/optimizer/util/plancat.c
+@@ -1535,7 +1535,7 @@
+ 
+ 	list_free(statoidlist);
+ 
+-	return stainfos;
++	return statext_whatif_filter_statistics(stainfos);
+ }
+ 
+ /*
+--- a/src/backend/utils/misc/guc_tables.c
++++ b/src/backend/utils/misc/guc_tables.c
+@@ -36,7 +36,9 @@
+ #include "archive/archive_module.h"
+ #include "catalog/namespace.h"
+ #include "catalog/storage.h"
++#include "statistics/statistics.h"
+ #include "commands/async.h"
++#include "commands/analyze_sample_logical.h"
+ #include "commands/tablespace.h"
+ #include "commands/trigger.h"
+ #include "commands/user.h"
+@@ -811,6 +813,28 @@
+ struct config_bool ConfigureNamesBool[] =
+ {
+ 	{
++		{"ess.whatif_stats_enabled", PGC_USERSET, DEVELOPER_OPTIONS,
++			gettext_noop("Restricts planner-visible extended statistics to an explicit resource set."),
++			gettext_noop("Research-only, default-off visibility overlay; native estimator formulas and kind precedence are unchanged."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&ess_whatif_stats_enabled,
++		false,
++		NULL, NULL, NULL
++	},
++
++	{
++		{"ess.whatif_stats_trace", PGC_USERSET, DEVELOPER_OPTIONS,
++			gettext_noop("Logs the ordered extended-statistics resources visible under the What-if overlay."),
++			gettext_noop("Trace-only, default-off planner diagnostic."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&ess_whatif_stats_trace,
++		false,
++		NULL, NULL, NULL
++	},
++
++	{
+ 		{"enable_seqscan", PGC_USERSET, QUERY_TUNING_METHOD,
+ 			gettext_noop("Enables the planner's use of sequential-scan plans."),
+ 			NULL,
+@@ -3806,6 +3830,61 @@
+ struct config_string ConfigureNamesString[] =
+ {
+ 	{
++		{"ess.whatif_stats_subset", PGC_USERSET, DEVELOPER_OPTIONS,
++			gettext_noop("Comma-separated OIDs of visible extended-statistics resources."),
++			gettext_noop("Used only when ess.whatif_stats_enabled is on."),
++			GUC_LIST_INPUT | GUC_NOT_IN_SAMPLE
++		},
++		&ess_whatif_stats_subset,
++		"",
++		NULL, NULL, NULL
++	},
++
++	{
++		{"ess.whatif_stats_priority", PGC_USERSET, DEVELOPER_OPTIONS,
++			gettext_noop("Relative candidate priority as a permutation of ess.whatif_stats_subset."),
++			gettext_noop("Affects native-equivalent candidate tie handling only."),
++			GUC_LIST_INPUT | GUC_NOT_IN_SAMPLE
++		},
++		&ess_whatif_stats_priority,
++		"",
++		NULL, NULL, NULL
++	},
++
++	{
++		{"ess.analyze_sample_logical_import", PGC_SUSET, DEVELOPER_OPTIONS,
++			gettext_noop("Replays a portable logical ANALYZE sample."),
++			gettext_noop("Research-only; schema and context are checked; cannot be combined with logical export."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&ess_analyze_sample_logical_import,
++		"",
++		NULL, NULL, NULL
++	},
++
++	{
++		{"ess.analyze_sample_logical_export", PGC_SUSET, DEVELOPER_OPTIONS,
++			gettext_noop("Exports a portable logical ANALYZE sample."),
++			gettext_noop("Research-only; requires ess.analyze_sample_logical_context and cannot be combined with logical import."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&ess_analyze_sample_logical_export,
++		"",
++		NULL, NULL, NULL
++	},
++
++	{
++		{"ess.analyze_sample_logical_context", PGC_SUSET, DEVELOPER_OPTIONS,
++			gettext_noop("Sets the source context for portable logical ANALYZE samples."),
++			gettext_noop("A nonempty context is required for logical export/import and must match the sample."),
++			GUC_NOT_IN_SAMPLE
++		},
++		&ess_analyze_sample_logical_context,
++		"",
++		NULL, NULL, NULL
++	},
++
++	{
+ 		{"archive_command", PGC_SIGHUP, WAL_ARCHIVING,
+ 			gettext_noop("Sets the shell command that will be called to archive a WAL file."),
+ 			gettext_noop("This is used only if \"archive_library\" is not set.")
+--- a/src/include/commands/explain.h
++++ b/src/include/commands/explain.h
+@@ -47,6 +47,7 @@
+ 	bool		summary;		/* print total planning and execution timing */
+ 	bool		settings;		/* print modified settings */
+ 	bool		generic;		/* generate a generic plan */
++	bool ess_diagnostics;
+ 	ExplainFormat format;		/* output format */
+ 	/* state for output formatting --- not reset for each new plan tree */
+ 	int			indent;			/* current indentation level */
+@@ -99,6 +100,19 @@
+ 
+ extern void ExplainPrintJITSummary(ExplainState *es, QueryDesc *queryDesc);
+ 
++/* Research-only estimator diagnostics collected during EXPLAIN planning. */
++extern bool ExplainEstimatorDiagnosticsEnabled(void);
++extern void ExplainRecordBaseEstimate(Oid relid, int rte_index,
++									  double rel_tuples, double selectivity,
++									  double nrows_preclamp,
++									  double rows_postclamp);
++extern void ExplainRecordMCVSelection(Oid relid, Oid statoid, int nkeys);
++extern void ExplainRecordMCVClause(Oid relid, Oid statoid, int clause_index);
++extern void ExplainRecordMCVEstimate(Oid relid, Oid statoid, int clause_count,
++									 double simple_sel, double mcv_sel,
++									 double mcv_basesel, double mcv_totalsel,
++									 double stat_sel);
++
+ extern void ExplainQueryText(ExplainState *es, QueryDesc *queryDesc);
+ extern void ExplainQueryParameters(ExplainState *es, ParamListInfo params, int maxlen);
+ 
+--- a/src/backend/commands/explain.c
++++ b/src/backend/commands/explain.c
+@@ -12,6 +12,7 @@
+  *-------------------------------------------------------------------------
+  */
+ #include "postgres.h"
++#include <math.h>
+ 
+ #include "access/xact.h"
+ #include "catalog/pg_type.h"
+@@ -39,6 +40,35 @@
+ #include "utils/tuplesort.h"
+ #include "utils/typcache.h"
+ #include "utils/xml.h"
++
++
++static bool explain_estimator_diagnostics = false;
++static MemoryContext explain_estimator_context = NULL;
++static List *explain_estimator_events = NIL;
++static int explain_estimator_event_count = 0;
++static int explain_estimator_unmatched_mcv_estimates = 0;
++static List *explain_estimator_pending_mcv = NIL;
++
++typedef struct ExplainEstimatorMCVIdentity
++{
++	Oid			relid;
++	Oid			statoid;
++} ExplainEstimatorMCVIdentity;
++
++/* Raw numeric JSON fields must never contain PostgreSQL NaN/Infinity tokens. */
++static void
++ExplainCheckFiniteEstimatorValues(const double *values, int nvalues)
++{
++	int			i;
++
++	for (i = 0; i < nvalues; i++)
++	{
++		if (isnan(values[i]) || isinf(values[i]))
++			ereport(ERROR,
++					(errcode(ERRCODE_DATA_EXCEPTION),
++					 errmsg("non-finite value in ESS EXPLAIN diagnostics")));
++	}
++}
+ 
+ 
+ /* Hook for plugins to get control in ExplainOneQuery() */
+@@ -173,6 +203,13 @@
+ 	bool		timing_set = false;
+ 	bool		summary_set = false;
+ 
++	explain_estimator_diagnostics = false;
++	explain_estimator_context = CurrentMemoryContext;
++	explain_estimator_events = NIL;
++	explain_estimator_event_count = 0;
++	explain_estimator_unmatched_mcv_estimates = 0;
++	explain_estimator_pending_mcv = NIL;
++
+ 	/* Parse options list. */
+ 	foreach(lc, stmt->options)
+ 	{
+@@ -180,6 +217,8 @@
+ 
+ 		if (strcmp(opt->defname, "analyze") == 0)
+ 			es->analyze = defGetBoolean(opt);
++		else if (strcmp(opt->defname, "ess_diagnostics") == 0)
++			es->ess_diagnostics = defGetBoolean(opt);
+ 		else if (strcmp(opt->defname, "verbose") == 0)
+ 			es->verbose = defGetBoolean(opt);
+ 		else if (strcmp(opt->defname, "costs") == 0)
+@@ -238,6 +277,10 @@
+ 	/* if the timing was not set explicitly, set default value */
+ 	es->timing = (timing_set) ? es->timing : es->analyze;
+ 
++	if (es->ess_diagnostics && es->format != EXPLAIN_FORMAT_JSON)
++		ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
++						 errmsg("EXPLAIN option ESS_DIAGNOSTICS requires FORMAT JSON")));
++
+ 	/* check that timing is used with EXPLAIN ANALYZE */
+ 	if (es->timing && !es->analyze)
+ 		ereport(ERROR,
+@@ -329,6 +372,141 @@
+ 	return es;
+ }
+ 
++bool
++ExplainEstimatorDiagnosticsEnabled(void)
++{
++	return explain_estimator_diagnostics;
++}
++
++static void
++ExplainAppendEstimatorEvent(StringInfo event)
++{
++	MemoryContext oldcontext;
++
++	Assert(explain_estimator_context != NULL);
++	oldcontext = MemoryContextSwitchTo(explain_estimator_context);
++	/* event->data was allocated in the caller's context; copy it here. */
++	explain_estimator_events = lappend(explain_estimator_events,
++										  pstrdup(event->data));
++	explain_estimator_event_count++;
++	MemoryContextSwitchTo(oldcontext);
++}
++
++void
++ExplainRecordBaseEstimate(Oid relid, int rte_index, double rel_tuples,
++						  double selectivity, double nrows_preclamp,
++						  double rows_postclamp)
++{
++	StringInfoData event;
++	double		values[] = {rel_tuples, selectivity, nrows_preclamp,
++						 rows_postclamp};
++
++	if (!ExplainEstimatorDiagnosticsEnabled())
++		return;
++	ExplainCheckFiniteEstimatorValues(values, lengthof(values));
++
++	initStringInfo(&event);
++	appendStringInfo(&event,
++					 "{\"sequence\":%d,\"type\":\"base_estimate\","
++					 "\"relation_oid\":%u,\"rte_index\":%d,"
++					 "\"rel_tuples\":%.17g,\"selectivity\":%.17g,"
++					 "\"nrows_preclamp\":%.17g,\"rows_postclamp\":%.17g}",
++					 explain_estimator_event_count + 1, relid, rte_index,
++					 rel_tuples, selectivity, nrows_preclamp, rows_postclamp);
++	ExplainAppendEstimatorEvent(&event);
++	pfree(event.data);
++}
++
++void
++ExplainRecordMCVSelection(Oid relid, Oid statoid, int nkeys)
++{
++	StringInfoData event;
++	MemoryContext oldcontext;
++	ExplainEstimatorMCVIdentity *identity;
++
++	if (!ExplainEstimatorDiagnosticsEnabled())
++		return;
++
++	Assert(explain_estimator_context != NULL);
++	oldcontext = MemoryContextSwitchTo(explain_estimator_context);
++	identity = palloc(sizeof(ExplainEstimatorMCVIdentity));
++	identity->relid = relid;
++	identity->statoid = statoid;
++	explain_estimator_pending_mcv = lappend(explain_estimator_pending_mcv,
++											 identity);
++	MemoryContextSwitchTo(oldcontext);
++	initStringInfo(&event);
++	appendStringInfo(&event,
++					 "{\"sequence\":%d,\"type\":\"mcv_selection\","
++					 "\"relation_oid\":%u,\"stat_oid\":%u,\"key_count\":%d}",
++					 explain_estimator_event_count + 1, relid, statoid, nkeys);
++	ExplainAppendEstimatorEvent(&event);
++	pfree(event.data);
++}
++
++void
++ExplainRecordMCVClause(Oid relid, Oid statoid, int clause_index)
++{
++	StringInfoData event;
++
++	if (!ExplainEstimatorDiagnosticsEnabled())
++		return;
++
++	initStringInfo(&event);
++	appendStringInfo(&event,
++					 "{\"sequence\":%d,\"type\":\"mcv_clause\","
++					 "\"relation_oid\":%u,\"stat_oid\":%u,"
++					 "\"clause_index\":%d}",
++					 explain_estimator_event_count + 1, relid, statoid,
++					 clause_index);
++	ExplainAppendEstimatorEvent(&event);
++	pfree(event.data);
++}
++
++void
++ExplainRecordMCVEstimate(Oid relid, Oid statoid, int clause_count,
++						 double simple_sel, double mcv_sel,
++						 double mcv_basesel, double mcv_totalsel,
++						 double stat_sel)
++{
++	StringInfoData event;
++	ListCell   *lc;
++	bool		matched = false;
++	double		values[] = {simple_sel, mcv_sel, mcv_basesel, mcv_totalsel,
++						 stat_sel};
++
++	if (!ExplainEstimatorDiagnosticsEnabled())
++		return;
++	ExplainCheckFiniteEstimatorValues(values, lengthof(values));
++
++	foreach(lc, explain_estimator_pending_mcv)
++	{
++		ExplainEstimatorMCVIdentity *identity = lfirst(lc);
++
++		if (identity->relid == relid && identity->statoid == statoid)
++		{
++			explain_estimator_pending_mcv =
++				list_delete_cell(explain_estimator_pending_mcv, lc);
++			matched = true;
++			break;
++		}
++	}
++	if (!matched)
++		explain_estimator_unmatched_mcv_estimates++;
++	initStringInfo(&event);
++	appendStringInfo(&event,
++					 "{\"sequence\":%d,\"type\":\"mcv_estimate\","
++					 "\"relation_oid\":%u,\"stat_oid\":%u,"
++					 "\"clause_count\":%d,\"simple_sel\":%.17g,"
++					 "\"mcv_sel\":%.17g,\"mcv_basesel\":%.17g,"
++					 "\"mcv_totalsel\":%.17g,\"stat_sel\":%.17g}",
++					 explain_estimator_event_count + 1, relid, statoid,
++					 clause_count, simple_sel, mcv_sel, mcv_basesel,
++					 mcv_totalsel, stat_sel);
++	ExplainAppendEstimatorEvent(&event);
++	pfree(event.data);
++}
++
+ /*
+  * ExplainResultDesc -
+  *	  construct the result tupledesc for an EXPLAIN
+@@ -403,7 +581,20 @@
+ 		INSTR_TIME_SET_CURRENT(planstart);
+ 
+ 		/* plan the query */
+-		plan = pg_plan_query(query, queryString, cursorOptions, params);
++		explain_estimator_events = NIL;
++		explain_estimator_event_count = 0;
++		explain_estimator_unmatched_mcv_estimates = 0;
++		explain_estimator_pending_mcv = NIL;
++		explain_estimator_diagnostics = es->ess_diagnostics;
++		PG_TRY();
++		{
++			plan = pg_plan_query(query, queryString, cursorOptions, params);
++		}
++		PG_FINALLY();
++		{
++			explain_estimator_diagnostics = false;
++		}
++		PG_END_TRY();
+ 
+ 		INSTR_TIME_SET_CURRENT(planduration);
+ 		INSTR_TIME_SUBTRACT(planduration, planstart);
+@@ -614,6 +805,31 @@
+ 
+ 	/* Create textual dump of plan tree */
+ 	ExplainPrintPlan(es, queryDesc);
++
++	if (es->ess_diagnostics)
++	{
++		ListCell   *lc;
++		bool		incomplete = explain_estimator_pending_mcv != NIL ||
++			explain_estimator_unmatched_mcv_estimates > 0;
++		ExplainOpenGroup("ESS Diagnostics", "ESS Diagnostics", true, es);
++		ExplainPropertyText("Status",
++						 explain_estimator_event_count == 0 ? "empty" :
++						 incomplete ? "incomplete" : "complete", es);
++		ExplainPropertyInteger("Event Count", NULL,
++							 explain_estimator_event_count, es);
++		ExplainJSONLineEnding(es);
++		appendStringInfoSpaces(es->str, 2 * es->indent);
++		escape_json(es->str, "Events");
++		appendStringInfoString(es->str, ": [");
++		foreach(lc, explain_estimator_events)
++		{
++			if (lc != list_head(explain_estimator_events))
++				appendStringInfoString(es->str, ", ");
++			appendStringInfoString(es->str, (const char *) lfirst(lc));
++		}
++		appendStringInfoChar(es->str, ']');
++		ExplainCloseGroup("ESS Diagnostics", "ESS Diagnostics", true, es);
++	}
+ 
+ 	/* Show buffer usage in planning */
+ 	if (bufusage)
+--- a/src/backend/optimizer/path/costsize.c
++++ b/src/backend/optimizer/path/costsize.c
+@@ -78,6 +78,7 @@
+ #include "access/htup_details.h"
+ #include "access/tsmapi.h"
+ #include "executor/executor.h"
++#include "commands/explain.h"
+ #include "executor/nodeAgg.h"
+ #include "executor/nodeHash.h"
+ #include "executor/nodeMemoize.h"
+@@ -5014,18 +5015,24 @@
+ set_baserel_size_estimates(PlannerInfo *root, RelOptInfo *rel)
+ {
+ 	double		nrows;
++	Selectivity selectivity;
+ 
+ 	/* Should only be applied to base relations */
+ 	Assert(rel->relid > 0);
+ 
+-	nrows = rel->tuples *
+-		clauselist_selectivity(root,
++	selectivity = clauselist_selectivity(root,
+ 							   rel->baserestrictinfo,
+ 							   0,
+ 							   JOIN_INNER,
+ 							   NULL);
+ 
++	nrows = rel->tuples * selectivity;
+ 	rel->rows = clamp_row_est(nrows);
++	if (ExplainEstimatorDiagnosticsEnabled())
++	{
++		RangeTblEntry *rte = planner_rt_fetch(rel->relid, root);
++		ExplainRecordBaseEstimate(rte->relid, rel->relid, rel->tuples, selectivity, nrows, rel->rows);
++	}
+ 
+ 	cost_qual_eval(&rel->baserestrictcost, rel->baserestrictinfo, root);
+ 
